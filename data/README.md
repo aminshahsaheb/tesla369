@@ -9,6 +9,7 @@ Regenerate with `make data`.
 | `polyphase_power.csv` | instantaneous power statistics for four phase systems | computed |
 | `rsi2013_table1_derived.csv` | Table I of the 2013 RSI paper plus derived columns (drive voltage, inferred inductance, B/I, exp-theory %, fit residual, Joule power) | **transcribed**, then computed |
 | `rmf2024_vs_rsi2013.csv` | the three rows of Table II of the 2024 RMF paper beside the matching 2013 rows | **transcribed**, then computed |
+| `rmf2024_rounding_and_offset.csv` | round 3: B/I with rounding intervals, offset fits (k, b), through-origin slopes for the three 2024 columns | computed from the transcribed Table II |
 | `biot_savart_toy_model.csv`, `biot_savart_gradients.csv` | toy-model centre field and gradient tensor for several windings (grade T) | computed |
 | `biophysics_budget.csv` | order-of-magnitude coupling estimates (Faraday, Joule, cyclotron, Zeeman, gradient force) | computed |
 
@@ -19,6 +20,9 @@ Regenerate with `make data`.
   (constant drive voltage 10.96-11.05 V; constant inferred inductance 1.10 mH above 800 Hz; the paper's own
   exponential fit reproducing the experimental column to within 0.08 mT) make a transcription error unlikely,
   but **verify each value against the publisher's PDF** before quoting it in a paper or letter.
-* **2024 RMF Table II** (Rev. Mex. Fis. 70, 030901): the values were checked against the paper's text
-  (open access, DOI 10.31349/RevMexFis.70.030901) by two independent readings (Claude and GPT) which agree.
+* **2024 RMF Table II** (Rev. Mex. Fis. 70, 030901): the values were checked in round 3 against the publisher's
+  typeset PDF (open access, DOI 10.31349/RevMexFis.70.030901) by two independent readings (Claude and GPT) which agree.
+* **2013 Table I, status after round 3**: GPT compared all five rows with a six-page typeset copy hosted by a third party
+  and found no difference from `rsi2013_table1_derived.csv`. That is a second reading of a non-publisher copy, so the
+  grade is `[P*]`, not `[P]`. The publisher's file is still needed (open question R4.1).
 * No paper PDFs are stored here (see `LICENSE-DOCS.md`).

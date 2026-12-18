@@ -10,8 +10,9 @@ relative to the repository root by `_paths.py`. Run the scripts as normal progra
 | `power_systems.py` | E1 | instantaneous power of 1-, 2- and 3-phase systems | `data/polyphase_power.csv` |
 | `rsi2013_vs_rmf2024.py` | C: data | consistency checks on the 2013 Table I; comparison with the 2024 Table II | `data/rsi2013_table1_derived.csv`, `data/rmf2024_vs_rsi2013.csv` |
 | `rodin_biot_savart.py` | B-C: geometry to field | exact Biot-Savart for polylines, torus knots T(p,q), station polygon, gradient tensor | `data/biot_savart_toy_model.csv`, `data/biot_savart_gradients.csv` |
+| `round3_checks.py` | C: data (round 3) | rounding intervals, offset model, attenuation pattern, bookkeeping for 205.6 vs 179.9 uT/A, wire check, coincidence toy, two-coil placements, low-pass corner | `data/rmf2024_rounding_and_offset.csv` |
 | `biophysics_estimates.py` | D: coupling | Faraday, Joule, cyclotron, Zeeman and gradient-force estimates at the 2013 operating points | `data/biophysics_budget.csv` |
-| `make_figures.py` | - | the eight figures (English-only labels) | `figures/*.png` |
+| `make_figures.py` | - | the nine figures (English-only labels) | `figures/*.png` |
 
 Conventions
 

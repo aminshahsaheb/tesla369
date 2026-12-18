@@ -14,7 +14,7 @@ Also in the 2024 paper `[P]`: Eq. (7) is B = curl A, yet the text calls it "the 
 biological rationale (gradient matters) is a hypothesis for which no gradient is measured; the "up to 60 %" advantage
 over a Helmholtz coil cites a paper on *electric*-field disruption of amyloid aggregation (Saikia et al., 2019),
 which is not a Rodin-versus-Helmholtz comparison; and the reference list (24 entries) does **not** include the 2013 RSI paper
-(`[P*]`, checked 2026-12-17 by text extraction).
+(`[P]`, checked in the publisher's typeset PDF in round 3; no pointer to an earlier device either). Further `[P]` facts: Table II gives no frequency, waveform or RMS/peak; the amplifier module runs from a 12 V supply; the MLX90393 range is quoted as "5-50 mT" with resolution "up to 0.161 uT" while Table II lists 1.16 to 4.13 mT; the scanned volume is "16 x 16 x 8 cm" in one place and "21 cm3" in another; the simulation is steady state; the cited biology used 1 to 2 mT and 50 to 75 Hz. Reference [12] (F. P. Perez 2008, radio-frequency exposure of human lymphocytes) is cited for "human lymphocytes"; it concerns another field type, and the 2013 vortex-field lymphocyte paper is absent (`[S]`, no error claimed).
 
 A companion paper, Ramírez-Galindo et al., *Research in Computing Science* 153(1), 2024, "Generation of Magnetic Gradients
 for Biological Systems Stimulation", is **not about the Rodin coil**: it compares a single coil, a Helmholtz pair and a
@@ -59,7 +59,17 @@ Matching the 2024 rows to the 2013 rows by current (1.60, 1.25, 0.60 A correspon
   The right step is to ask the authors. This dossier alleges no intent.
 * A residual anomaly remains: the 2024 theory (2.438, 2.408, 2.167 mT/A) and simulation (2.550, 2.400, 1.833 mT/A) are
   *not* constant per ampere, which a static linear model cannot produce. GPT's frequency explanation covers only the
-  experimental column. Open (doc 08, R3.3).
+  experimental column. Open (doc 08, R3.3, R4.4).
+* **Round-3 checks** (`code/round3_checks.py`, fig09): (a) rounding of +-0.005 mT and +-0.005 A cannot equalise B/I across
+  rows in any column (N12); (b) an offset model B = kI + b fits three points with b = -0.26, -0.69, -0.63 mT, one degree of
+  freedom and no physical reading at zero current (N13); (c) relative to the 1.60 A row, the simulation column falls like
+  the experiment column (0.941, 0.719 vs 0.945, 0.749) and not like the theory column (0.988, 0.889) (N14); (d) read as a
+  first-order low-pass, the 2013 experiment column has corner frequencies 2.32 to 2.77 kHz (N22), origin unidentified;
+  (e) toy `[T]`: independent instruments with 0.5, 1, 2 % error would print identical numbers in 3 of 3 rows with probability
+  about 1e-2, 1.5e-3, 2e-4 (N19); (f) the 2013 theory slope equals one 42-turn loop of radius 1.1 cm, while two coaxial
+  21-turn coils at Helmholtz spacing (assumed) give 1.717 mT/A (N20).
+
+![Rounding and offset](../../figures/fig09_rounding_and_offset.png)
 
 ## 4.4 Toy Biot-Savart model of a Rodin-type winding `[T]`
 
@@ -80,10 +90,13 @@ Findings: the centre field depends on p only (the number of toroidal circuits), 
 has no field outside its winding (Ampere), so a mT field at the aperture centre means the effective winding has a net circuit
 around the axis. To reach the measured 2.377 mT/A with T(5,12) takes about 26.4 passes (about 44.9 m of wire).
 
-**Corrections after round 2.** My earlier N_eff of about 121 assumed the station-polygon (T(1,5)-type) convention and is superseded
-by the T(5,12) convention that Rodin-Volk and GPT both use. GPT's independent model (205.6 uT/A per circuit pair) is about
-14 % above 2 x 89.96 = 179.9 uT/A; its code was not reproduced here, so the difference is unresolved (wire diameter, fill
-factor and bundle geometry are candidates).
+**Corrections after rounds 2 and 3.** My earlier N_eff of about 121 assumed the station-polygon (T(1,5)-type) convention and is superseded
+by the T(5,12) convention that Rodin-Volk and GPT both use. The smooth T(5,12) value 89.956 uT/A per path is reproduced by
+two independent codes (round 3; convergence by 38,400 segments). The figure 205.6 uT/A per circuit pair, which I had called
+"GPT's independent model", is the round-2 reconstruction of the kronspice chord-path geometry (paths 1.60074 and 1.85294 m,
+12 fitted circuits): 12 x 205.604 uT/A = 2.4672 mT/A equals the kronspice README slope of about 2.467 mT/A. It is a
+different geometry, not an error, and it cannot be reached from the smooth knot by changing the tube radius (+-2 mm changes the field 2 to 4 %;
+the thin-ring limit for five circuits is 97.8 uT/A; 102.8 uT/A per path would need a ring radius of 2.70 cm). N15.
 
 ## 4.5 Open physical questions
 
@@ -91,6 +104,7 @@ factor and bundle geometry are candidates).
   cell experiments is not documented in the extraction. This is a real confounder.
 * Wire sanity check (assumption-dependent): 42 plain loops of 2.2 cm diameter is about 2.9 m of wire; reaching 6.83 ohm with
   that length needs copper of about 0.095 mm diameter (about 224 A per mm^2 at 1.6 A). Stated turns, diameter and R may be
-  mutually inconsistent, or R includes leads and a driver. To be checked in the full text.
+  mutually inconsistent, or R includes leads and a driver. Round 3: the arithmetic is reproduced; where R was measured is not
+  stated in the text, and the 2014 paper is relayed to give 6.38 ohm for a similar arrangement (N17).
 * A fair comparison (equal ampere-turns, equal wire length and resistance, same scan path) between Rodin, a plain toroid and a
   Helmholtz pair has not been published. Until it exists, "the geometry has an advantage" is untested.

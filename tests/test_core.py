@@ -20,6 +20,7 @@ from mod9_structure import base_table, digital_root, digital_root_by_iteration, 
 from power_systems import SYSTEMS, power  # noqa: E402
 from rodin_biot_savart import (MU0, circle_loop, polyline_field, torus_knot)  # noqa: E402
 from rsi2013_vs_rmf2024 import R_MEAN, R_SERIES, RMF, RSI, N_TURNS  # noqa: E402
+import round3_checks as r3  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -158,6 +159,72 @@ class TestRmf2024Versus2013(unittest.TestCase):
         for idx in (1, 2):   # theory, simulation
             r = [row[idx] / row[0] for row in RMF]
             self.assertGreater((max(r) - min(r)) / np.mean(r), 0.05)
+
+
+class TestRound3(unittest.TestCase):
+    def test_rounding_cannot_make_table2_ratios_equal(self):
+        for row in r3.rounding_table():
+            self.assertEqual(row["rounding_can_equalise_1p60_vs_0p60"], 0)
+            self.assertEqual(row["rounding_can_equalise_1p60_vs_1p25"], 0)
+
+    def test_offset_model_reproduces_gpt_numbers_and_is_unphysical(self):
+        expected = {"theory": (2.604, -0.258), "simulation": (2.973, -0.692), "experiment": (2.962, -0.626)}
+        for name, (k, b) in expected.items():
+            f = r3.offset_fit(name)
+            self.assertAlmostEqual(f["k_mT_per_A"], k, places=3)
+            self.assertAlmostEqual(f["offset_mT"], b, places=3)
+            self.assertLess(f["offset_mT"], -0.2)          # a field of about -0.3 to -0.7 mT at zero current
+
+    def test_simulation_attenuates_like_experiment_not_like_theory(self):
+        att = r3.attenuation()
+        self.assertAlmostEqual(att["simulation"][1], att["experiment"][1], delta=0.01)
+        self.assertLess(abs(att["simulation"][2] - att["experiment"][2]), abs(att["theory"][2] - att["experiment"][2]))
+
+    def test_simulation_matches_experiment_attenuation_in_row_2_but_not_row_3_within_rounding(self):
+        iv = r3.attenuation_intervals()
+        ov = lambda a, b: max(a[0], b[0]) <= min(a[1], b[1])
+        self.assertTrue(ov(iv["simulation"][0], iv["experiment"][0]))
+        self.assertFalse(ov(iv["simulation"][1], iv["experiment"][1]))
+        self.assertFalse(ov(iv["theory"][0], iv["experiment"][0]))
+        self.assertFalse(ov(iv["theory"][1], iv["experiment"][1]))
+
+    def test_smooth_t512_one_path_value_and_convergence(self):
+        b = r3.bz_knot(5, 12, n=40000)
+        self.assertAlmostEqual(b, 89.956, delta=0.005)
+        self.assertAlmostEqual(r3.bz_knot(5, 12, n=10000), b, delta=0.01)
+
+    def test_round2_pair_value_is_the_kronspice_slope_over_twelve(self):
+        d = r3.puzzle_205()
+        self.assertAlmostEqual(d["round2_pair_times_12_mT_per_A"], 2.4672, places=4)
+        for s in d["kronspice_readme_slopes_mT_per_A"]:
+            self.assertAlmostEqual(s, 2.467, delta=0.001)
+
+    def test_round2_pair_cannot_come_from_a_smooth_t512_by_changing_the_tube_radius(self):
+        d = r3.puzzle_205()
+        self.assertGreater(d["needed_per_path_uT_per_A"], d["thin_ring_limit_p5_uT_per_A"])
+        for v in d["sensitivity_to_tube_radius"].values():
+            self.assertLess(abs(v - 89.956) / 89.956, 0.03)
+
+    def test_independent_instruments_rarely_print_identical_numbers_three_times(self):
+        _, p_half = r3.coincidence_probability(0.005)
+        _, p_two = r3.coincidence_probability(0.02)
+        self.assertLess(p_half, 0.05)
+        self.assertLess(p_two, 1e-3)
+        self.assertGreater(p_half, p_two)
+
+    def test_two_coil_placements_for_2013_description(self):
+        g = r3.two_coil_geometry()
+        self.assertAlmostEqual(g["coincident_mT_per_A"], 2.399, delta=0.002)
+        self.assertAlmostEqual(g["helmholtz_spacing_mT_per_A"], 1.717, delta=0.003)
+
+    def test_2013_experimental_ratio_is_low_pass_like_with_corner_near_2_5_khz(self):
+        fcs = [fc for _, _, fc in r3.single_pole_corner()]
+        self.assertTrue(all(2000 < fc < 3000 for fc in fcs))
+
+    def test_wire_implied_by_6p83_ohm(self):
+        w = r3.wire_check()
+        self.assertAlmostEqual(w["length_m"], 2.903, places=3)
+        self.assertAlmostEqual(w["diameter_mm"], 0.0953, places=4)
 
 
 if __name__ == "__main__":

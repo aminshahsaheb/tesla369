@@ -19,10 +19,10 @@ Each arrow is a separate claim with its own test. Credibility earned in one laye
 a true theorem about arithmetic says nothing about magnetic fields, and a measured field says nothing about biology.
 The shortcut "the numbers themselves change the physics" has no proposed pathway, no prediction and no test.
 
-| Interface | Claim | Status after round 2 |
+| Interface | Claim | Status after round 3 |
 |---|---|---|
 | A to B | the winding geometry follows from mod-9 structure | open and a-posteriori: station count, pitch angle and (p,q) are design choices, not derived |
-| B to C | geometry determines the field | solid (Biot-Savart); inputs (turns, wire, path) are unpublished in the 2024 paper |
+| B to C | geometry determines the field | solid (Biot-Savart; 89.956 uT/A per smooth T(5,12) path reproduced by two codes); inputs (turns, wire, path) are unpublished in the 2024 paper, and the 2024 theory and simulation columns are not proportional to current (N12 to N14) |
 | C to D | the field acts on a cell | every direct coupling path is far below thermal noise at 1-4 mT (doc 05) |
 | D to E | the stimulus changes biology | mixed results from one research network, no independent replication |
 | A to C (shortcut) | "the numbers 3-6-9 change the physics" | no mechanism proposed |

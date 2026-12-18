@@ -2,20 +2,32 @@
 
 Ordered by information gained per unit cost. "Decision rule" says what result would change the ledger.
 
-## Round 3 (next)
+## Round 3 (status after review)
+
+| ID | Question | Status |
+|---|---|---|
+| R3.1 | Does the 2024 paper cite the 2013 paper, and is the coil the same device? | **closed**: no 2013 entry in the 24 references, no pointer to an earlier device (N7 `[P]`); whether it is the same device stays open (N20, R4.5) |
+| R3.2 | Do the 2013 values in `data/` match the publisher's typeset Table I? | **open**: two readings of non-publisher copies agree (`[P*]`); needs the publisher's PDF (R4.1) |
+| R3.3 | What explains the non-constant B/I of the 2024 theory and simulation columns? | **open**: rounding, finite length, frequency, sensor position and offset do not explain it (N12, N13); new lead N14 (R4.4) |
+| R3.4 | Reproduce T(5,12) and reconcile 205.6 vs 179.9 uT/A | **closed** (N15): 89.956 reproduced by two codes; 205.6 is the kronspice chord geometry, not a smooth T(5,12) |
+| R3.5 | Are turns, diameter and R = 6.83 ohm consistent? | **open**: wire about 0.0953 mm reproduced; where R was measured is unknown; the 2014 paper is relayed to give 6.38 ohm (N17); needs a four-wire measurement or the authors |
+| R3.6 | Was temperature measured? | **closed as "not documented"** (N18) |
+| R3.7 | n, tests, blinding, sham for 2013 to 2022 | **partly closed**: quality table (B10); the 2018 source was not located; 2021 and 2022 from abstracts only |
+| R3.8 | What does kronspice compute? | **partly closed**: parameters and fit relayed (N16), not independent validation; Claude has not seen the Rodin example |
+| R3.9 | Patent WO2025178482A1 | **open**: aggregator summary only `[S]`; official record not opened (R4.6) |
+| R3.10 | The film that started the project | **open**: asked of the human (R4.1) |
+
+## Round 4 (next)
 
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
-| R3.1 | Does the 2024 paper cite the 2013 paper, and is the coil the same device? | read the full 2024 text and reference list from the publisher's PDF; look for any pointer to the earlier device | confirm or retire N7; if a pointer exists, N1 becomes "same device re-reported" |
-| R3.2 | Do the 2013 values in `data/` match the publisher's typeset Table I? | compare every number with the publisher's PDF | mismatch: fix data, rerun, update N1-N5 |
-| R3.3 | What explains the non-constant B/I of the 2024 theory and simulation columns? | candidate models: frequency-dependent theory, finite-length effects, rounding, different sensor position; compute each model's prediction for the three rows | a model that reproduces all six numbers within rounding wins; otherwise keep the anomaly open |
-| R3.4 | Reproduce T(5,12) independently and reconcile 205.6 vs 179.9 uT/A | share code and parameters (wire diameter, bundle, discretisation); run convergence tests | agreement within 5 % retires the discrepancy; otherwise list the assumption that differs |
-| R3.5 | Are turns, diameter and R=6.83 ohm mutually consistent? | read the 2013 text: is R measured at the coil or at the driver; wire gauge; leads | consistent: close N6; inconsistent: report neutrally |
-| R3.6 | Was temperature measured in the 2013 and later experiments? | read Methods | none: heat is an uncontrolled confounder |
-| R3.7 | Get n per group, tests, blinding and sham from the full texts of 2013, 2014, 2018, 2021, 2022 | full-text reading, table of quality | upgrade or downgrade B1-B5 |
-| R3.8 | What does kronspice actually compute? | read its code and licence (GPL-3.0 or commercial); do not copy code | confirm or retire E10; kronspice is never treated as independent validation |
-| R3.9 | Patent WO2025178482A1: what does it claim? | open it on a patent office site; summarise claims | upgrade from `[U]` or retire |
-| R3.10 | Name or link of the film that started the project | ask the repository owner | without it, film claims stay unchecked |
+| R4.1 | Items only the human can supply: the film; the publisher's 2013 PDF (and the 2014 PDF); a photo or specification of the real coil; the Rodin section of the kronspice README; a decision on the neutral letter to the authors (round-3 review, section 8) | the human attaches or pastes | the 2013 PDF settles R3.2 and upgrades N1; a coil specification settles N6, N20 and R4.2; the film starts the claim-by-claim check |
+| R4.2 | Reproduce the chord geometry (12 poles, 30 deg, 150 deg skip) without fitting and without kronspice code; what N gives 2.377 mT/A; what does 21 turns per coil (2013 text) predict | independent code, convergence test, no tuning | 205.604 reproduced: N15 confirmed; the prediction from 21 turns within 5 % of 2.377 or 2.44: N16 weakens; otherwise list the assumption that differs |
+| R4.3 | What can a stepped MLX90393 record for a 100 to 2450 Hz field; what is the "Gaussmeter model 210"; realistic accuracy of each; does the 2.5 kHz corner match either bandwidth | datasheets | N19 and N22 become better-founded or are retired; Table II is possible or impossible as stated |
+| R4.4 | Which hypothesis explains the B/I pattern of Table II: H1 frequencies as in 2013, H2 columns not from one linear run, H3 transcription error | numerical predictions for the ratios relative to the 1.60 A row | a model reproducing all six numbers within rounding wins; otherwise "unresolved" |
+| R4.5 | Can the 2013 coils (2 x 21 turns, 2.2 cm) and the 2024 toroid (9.95 cm, 12 poles) be one object | code: which two-coil arrangements give 2.377 mT/A at the centre | confirmed, probable or unknown, stated at three levels |
+| R4.6 | Official record of WO2025178482A1 | other patent offices and direct links | `[P]` only after seeing the official text |
+| R4.7 | Pre-registered fair-comparison protocol (Q3.2): Rodin T(5,12) vs plain toroid vs Helmholtz at equal wire length and resistance | GPT writes the protocol and the threshold; Claude runs it in round 5 without changing the threshold | "Rodin has no advantage" or "advantage of X in quantity Y" |
 
 ## Standing questions (from round 1)
 

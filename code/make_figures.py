@@ -265,6 +265,47 @@ def fig08_chain():
     fig.savefig(FIG / "fig08_evidence_chain.png", **SAVE); plt.close(fig)
 
 
+def fig09_rounding_offset():
+    """Round 3: rounding cannot equalise B/I; the offset model has a negative intercept."""
+    import round3_checks as r3
+    from matplotlib.patches import Patch
+    from rsi2013_vs_rmf2024 import RMF
+    curr = np.array([r[0] for r in RMF])
+    cols = [("2024 theory", ORANGE, 1, "theory"), ("2024 simulation", AQUA, 2, "simulation"),
+            ("experiment", YELLOW, 3, "experiment")]
+    fig, ax = plt.subplots(1, 2, figsize=(12.4, 4.8))
+    a = ax[0]
+    for label, col, idx, key in cols:
+        bi = np.array([r[idx] / r[0] for r in RMF])
+        lo = np.array([r3.ratio_interval(r[idx], r[0])[0] for r in RMF])
+        hi = np.array([r3.ratio_interval(r[idx], r[0])[1] for r in RMF])
+        a.errorbar(curr, bi, yerr=[bi - lo, hi - bi], fmt="o", ms=7, lw=2.2, capsize=5, color=col, mec="white", mew=1.2)
+        k0 = r3.offset_fit(key)["through_origin_k"]
+        a.hlines(k0, 0.5, 1.75, colors=col, linestyles=(0, (3, 3)), lw=1.3)
+    a.set_xlim(0.5, 1.75); a.set_ylim(1.7, 2.8)
+    a.set_xlabel("current (A)"); a.set_ylabel("B / I (mT per ampere)")
+    a.set_title("(a) Bars: what rounding allows. Dashes: best constant")
+    a.text(0.72, 1.95, "at 0.60 A no bar reaches its dashed line:\nrounding cannot explain the trend", fontsize=8.8, color=INK2)
+    b = ax[1]
+    xs = np.linspace(0, 1.8, 50)
+    for k, (label, col, idx, key) in enumerate(cols):
+        f = r3.offset_fit(key)
+        yy = np.array([r[idx] for r in RMF])
+        b.plot(xs, f["k_mT_per_A"] * xs + f["offset_mT"], color=col, lw=1.8)
+        b.plot(curr, yy, "o", ms=7, color=col, mec="white", mew=1.2)
+        b.text(0.98, 0.40 - 0.07 * k, f"{label}: b = {f['offset_mT']:+.2f} mT", transform=b.transAxes, ha="right",
+               fontsize=9, color=INK2)
+    b.axhline(0, color=INK2, lw=1.0)
+    b.set_xlim(0, 1.8); b.set_ylim(-0.9, 5.0)
+    b.set_xlabel("current (A)"); b.set_ylabel("field at centre (mT)")
+    b.set_title("(b) B = kI + b fits 3 points with b < 0 at I = 0")
+    fig.suptitle("2024 Table II: rounding and the offset model (round 3)", x=0.01, ha="left", fontsize=12, fontweight="bold", y=1.02)
+    fig.tight_layout()
+    fig.legend([Patch(color=c) for _, c, _, _ in cols], [n for n, _, _, _ in cols], loc="upper center",
+               bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, fontsize=9.5, handlelength=1.2, columnspacing=1.8)
+    fig.savefig(FIG / "fig09_rounding_and_offset.png", **SAVE); plt.close(fig)
+
+
 if __name__ == "__main__":
-    for fn in (fig01_mod9, fig02_base_b, fig03_power, fig04_rsi2013, fig05_rmf_vs_rsi, fig06_toy_model, fig07_budget, fig08_chain):
+    for fn in (fig01_mod9, fig02_base_b, fig03_power, fig04_rsi2013, fig05_rmf_vs_rsi, fig06_toy_model, fig07_budget, fig08_chain, fig09_rounding_offset):
         fn(); print("ok", fn.__name__)
