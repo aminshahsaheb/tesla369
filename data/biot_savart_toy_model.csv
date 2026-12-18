@@ -1,0 +1,7 @@
+geometry,wire_length_cm,Bz_centre_uT_per_A,Bxy_centre_uT_per_A
+"station polygon (12 stations, 30 deg x 150 deg)  ~ T(1,5)",44.89,21.369,0.384
+"T(1,5)",59.39,17.991,0.0
+"T(1,12)",134.64,17.991,0.0
+"T(1,60)",664.8,17.991,0.0
+"T(5,12)  (Rodin-Volk convention)",169.83,89.956,0.0
+"T(12,5)",249.57,215.894,0.0

@@ -1,0 +1,5 @@
+system,p_min,p_max,p_mean,constant
+single-phase,0.0,1.0,0.499995,False
+"two-phase 90 deg (Tesla-style, 4-wire)",1.0,1.0,1.0,True
+two-phase 180 deg (not balanced),0.0,2.0,0.99999,False
+three-phase 120 deg,1.5,1.5,1.5,True

@@ -1,0 +1,22 @@
+mechanism,f_Hz,B_mT,detail,value,unit,ratio_to_thermal
+Faraday induction,100,4.13,tube radius ~5 mm,0.006487388829662924,V/m (peak),2.4284845559795154e-06
+Faraday induction,100,4.13,r = 1 cm,0.012974777659325847,V/m (peak),4.856969111959031e-06
+Joule heating in coil (I^2 R),100,4.13,"I=1.6 A, R=6.83 ohm",17.484800000000003,W,
+Faraday induction,800,3.05,tube radius ~5 mm,0.038327430373795476,V/m (peak),1.4347463236295441e-05
+Faraday induction,800,3.05,r = 1 cm,0.07665486074759095,V/m (peak),2.8694926472590882e-05
+Joule heating in coil (I^2 R),800,3.05,"I=1.25 A, R=6.83 ohm",10.671875,W,
+Faraday induction,1500,1.98,tube radius ~5 mm,0.04665265090580843,V/m (peak),1.746392041467109e-05
+Faraday induction,1500,1.98,r = 1 cm,0.09330530181161686,V/m (peak),3.492784082934218e-05
+Joule heating in coil (I^2 R),1500,1.98,"I=0.89 A, R=6.83 ohm",5.410043,W,
+Faraday induction,2450,1.16,tube radius ~5 mm,0.044642031607510964,V/m (peak),1.671126660555395e-05
+Faraday induction,2450,1.16,r = 1 cm,0.08928406321502193,V/m (peak),3.34225332111079e-05
+Joule heating in coil (I^2 R),2450,1.16,"I=0.6 A, R=6.83 ohm",2.4588,W,
+Faraday induction,2500,1.13,tube radius ~5 mm,0.04437499623195583,V/m (peak),1.661130477153058e-05
+Faraday induction,2500,1.13,r = 1 cm,0.08874999246391166,V/m (peak),3.322260954306116e-05
+Joule heating in coil (I^2 R),2500,1.13,"I=0.59 A, R=6.83 ohm",2.3775229999999996,W,
+Lorentz (Na+ cyclotron),,4.13,omega_c; collision rate ~1e12 /s assumed,17332.94570713258,rad/s,1.733294570713258e-08
+Zeeman energy mu_B B / kT,,4.13,310 K,8.948961479144251e-06,dimensionless,8.948961479144251e-06
+Gradient force on Gd3+ (mu~7.9 mu_B),,,toy-model gradient 0.057 T/m,4.1760867382584904e-24,N,9.757184876655344e-13
+Gradient force on Gd3+ (mu~7.9 mu_B),,,generous 0.4 T/m,2.9305871847428e-23,N,6.847147281863399e-12
+Gradient force on Gd3+ (mu~7.9 mu_B),,,extreme 4 T/m,2.9305871847428e-22,N,6.8471472818634e-11
+Gradient force on 10 nm magnetite particle,,,"m = 2.51e-19 J/T at saturation, grad 0.057 T/m",1.432566250036946e-20,N,3.347108100416604e-08

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.ipynb_checkpoints/
+# Do not commit third-party papers: cite them by DOI instead (see docs/en/01-scope-and-method.md).
+papers/
+*.pdf

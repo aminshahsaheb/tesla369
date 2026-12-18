@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this dossier or its code, please cite it as below."
+title: "Tesla 3-6-9, Vortex Math and the Rodin coil: an evidence-graded, reproducible dossier"
+type: dataset
+authors:
+  - alias: "aminshahsaheb"
+repository-code: "https://github.com/aminshahsaheb/tesla369"
+license: MIT
+abstract: >-
+  A skeptical, bilingual (English/Persian) investigation of the claims around the numbers 3-6-9,
+  Vortex Math and the Rodin coil. Every claim carries an evidence grade; all numerical statements are
+  reproducible from the scripts in this repository.
+keywords:
+  - evidence grading
+  - modular arithmetic
+  - Rodin coil
+  - magnetic stimulation
+  - reproducibility

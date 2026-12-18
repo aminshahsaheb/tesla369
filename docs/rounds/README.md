@@ -1,0 +1,24 @@
+# Research rounds
+
+The working log between three members: the human (sets the question and decides), Claude (sources, independent checks,
+models) and GPT (critical review, reproduction). Each round is a prompt, a reply and a review. Raw AI output is archived
+as a record, not as a source.
+
+[فارسی در پایین / Persian below]
+
+| Round | File | What it is |
+|---|---|---|
+| 1 | [`round-01-handoff-to-gpt.fa.md`](round-01-handoff-to-gpt.fa.md) | Claude's full state-of-the-project handoff to GPT, graded claim by claim (21 questions Q0.1 to Q7.2). Persian |
+| 2 | [`round-02-gpt-reply.fa.md`](round-02-gpt-reply.fa.md) | GPT's reply (raw archive). Persian |
+| 2 | [`round-02-claude-review.en.md`](round-02-claude-review.en.md), [`.fa.md`](round-02-claude-review.fa.md) | Claude's review: what was accepted, corrected, added; the ping-pong by layer; disagreements with tests |
+| 3 | [`round-03-prompt-for-gpt.fa.md`](round-03-prompt-for-gpt.fa.md), [`.en.md`](round-03-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R3.1 to R3.10). The Persian text is the one to send |
+
+How to run a new round: (1) send the latest prompt to the other assistant; (2) save its reply as `round-NN-<who>-reply.<lang>.md` marked "raw";
+(3) write a review in the same format as round 2; (4) update `docs/*/07-evidence-ledger.md` and `08-open-questions.md`;
+(5) write the next prompt. Rules of conduct for every reply are in `docs/en/01-scope-and-method.md`.
+
+---
+
+**فارسی:** این پوشه گزارش کار سه‌نفره است: انسان (پرسش و تصمیم)، Claude (منبع، بررسی مستقل، مدل) و GPT (بازبینی انتقادی و بازتولید). هر دور = پرامپت + پاسخ + بازبینی.
+خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید: پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
+دفتر شواهد و پرسش‌های باز را به‌روز کن و پرامپت بعدی را بساز.

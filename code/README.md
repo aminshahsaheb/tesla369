@@ -1,0 +1,26 @@
+# code/
+
+Plain Python (3.10+), dependencies: numpy, pandas, matplotlib. Run from anywhere; paths are resolved
+relative to the repository root by `_paths.py`. Run the scripts as normal programs (not with
+`python -I`, which hides the shared `_paths` module).
+
+| Script | Layer | What it does | Writes |
+|---|---|---|---|
+| `mod9_structure.py` | A: numbers | digital root = residue mod (b-1); the x2 orbit; unit groups and element orders; table for bases 3-30 | `data/base_b_digital_root.csv` |
+| `power_systems.py` | E1 | instantaneous power of 1-, 2- and 3-phase systems | `data/polyphase_power.csv` |
+| `rsi2013_vs_rmf2024.py` | C: data | consistency checks on the 2013 Table I; comparison with the 2024 Table II | `data/rsi2013_table1_derived.csv`, `data/rmf2024_vs_rsi2013.csv` |
+| `rodin_biot_savart.py` | B-C: geometry to field | exact Biot-Savart for polylines, torus knots T(p,q), station polygon, gradient tensor | `data/biot_savart_toy_model.csv`, `data/biot_savart_gradients.csv` |
+| `biophysics_estimates.py` | D: coupling | Faraday, Joule, cyclotron, Zeeman and gradient-force estimates at the 2013 operating points | `data/biophysics_budget.csv` |
+| `make_figures.py` | - | the eight figures (English-only labels) | `figures/*.png` |
+
+Conventions
+
+* Evidence level of each script is stated in its docstring (M = mathematical fact, C = reproducible
+  calculation with stated assumptions, T = toy model).
+* Torus knot T(p, q): the wire makes p turns around the main axis and q turns around the tube cross-section.
+* Numbers transcribed from papers are in the script headers and in `data/README.md`; check them against the
+  publisher's PDF before citing.
+* Do not copy code from third-party repositories into this one without checking its licence
+  (the `kronspice` project mentioned in the rounds is GPL-3.0 or commercial).
+
+Tests: `python3 -m unittest discover -s tests -v` from the repository root.
