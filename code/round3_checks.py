@@ -182,8 +182,9 @@ def two_coil_geometry(n_each=21, r=1.1e-2):
 
 def single_pole_corner():
     """2013 Table I experiment: B/I relative to the 100 Hz row, read as a first-order low-pass 1/sqrt(1+(f/fc)^2).
-    Returns the corner frequency implied by each higher-frequency row (evidence level C; the physical origin
-    - instrument bandwidth, eddy currents, coil capacitance, current measurement - is NOT identified)."""
+    Returns the corner frequency implied by each higher-frequency row (evidence level C). This is a re-description,
+    one reading among several: in 2013 Table I the current falls as f rises (fixed voltage), so the same five numbers
+    are equally described by an offset or a power law in I (see round4_checks.py). Origin NOT identified."""
     from rsi2013_vs_rmf2024 import RSI
     ref = RSI[0][4] / RSI[0][2]
     out = []
@@ -227,7 +228,7 @@ def main():
         per_row, p_all = coincidence_probability(sig)
         print(f"  instrument error {100*sig:.1f} % each: per row {per_row}  all three {p_all:.2e}")
     print("  (a toy statement about independent re-measurement; it says nothing about intent or about which explanation is true)")
-    print("\n== 7a. 2013 experiment B/I read as a first-order low-pass (f, ratio to 100 Hz, implied corner Hz) ==")
+    print("\n== 7a. 2013 experiment B/I read as a first-order low-pass (f, ratio to 100 Hz, implied corner Hz); one reading among several, see round4_checks.py ==")
     print(" ", single_pole_corner())
     print("\n== 7. 2013 description: centre field of two 21-turn coils of radius 1.1 cm ==")
     print(" ", two_coil_geometry(), " (table theory slope: 2.377 mT/A)")

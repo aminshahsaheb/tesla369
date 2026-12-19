@@ -17,17 +17,28 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 | R3.9 | Patent WO2025178482A1 | **open**: aggregator summary only `[S]`; official record not opened (R4.6) |
 | R3.10 | The film that started the project | **open**: asked of the human (R4.1) |
 
-## Round 4 (next)
+## Round 4 (status after review)
+
+| ID | Question | Status |
+|---|---|---|
+| R4.1 | Items only the human can supply | **open**, carried to R5.1 |
+| R4.2 | Reproduce the chord geometry without fitting | **partly closed**: planar chord skeleton reproduced (180.039 uT/A per path, N26); 205.604 not reproduced; the full winding path (return paths, surface routing, turns) is not in the paper and needs a photo or CAD (R5.1) |
+| R4.3 | What can the instruments record | **partly closed**: MLX90393 timing relayed from rev 012 `[P*]`, older formula checked (N28); Model 210 not found, only Model 2100 (N29); the Table II settings are unpublished |
+| R4.4 | Which hypothesis explains the B/I pattern of Table II | **open**: H1 rejected for the theory column (the 2013 theory B/I is constant; Claude's wording of H1 was poor); H2 compatible but predicts no number; H3 no single correction; new H4 (N25) |
+| R4.5 | Can the 2013 coils and the 2024 toroid be one object | **open**: small-coil picture fits 2013 (N27), the toroid does not fit that text; identity unknown |
+| R4.6 | Official record of WO2025178482A1 | **open**: `[P*]` on GPT's reading (N30) |
+| R4.7 | Pre-registered fair-comparison protocol | **open**: protocol v1 has flaws (N31, N32); v2 proposed for freezing (R5.2) |
+
+## Round 5 (next)
 
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
-| R4.1 | Items only the human can supply: the film; the publisher's 2013 PDF (and the 2014 PDF); a photo or specification of the real coil; the Rodin section of the kronspice README; a decision on the neutral letter to the authors (round-3 review, section 8) | the human attaches or pastes | the 2013 PDF settles R3.2 and upgrades N1; a coil specification settles N6, N20 and R4.2; the film starts the claim-by-claim check |
-| R4.2 | Reproduce the chord geometry (12 poles, 30 deg, 150 deg skip) without fitting and without kronspice code; what N gives 2.377 mT/A; what does 21 turns per coil (2013 text) predict | independent code, convergence test, no tuning | 205.604 reproduced: N15 confirmed; the prediction from 21 turns within 5 % of 2.377 or 2.44: N16 weakens; otherwise list the assumption that differs |
-| R4.3 | What can a stepped MLX90393 record for a 100 to 2450 Hz field; what is the "Gaussmeter model 210"; realistic accuracy of each; does the 2.5 kHz corner match either bandwidth | datasheets | N19 and N22 become better-founded or are retired; Table II is possible or impossible as stated |
-| R4.4 | Which hypothesis explains the B/I pattern of Table II: H1 frequencies as in 2013, H2 columns not from one linear run, H3 transcription error | numerical predictions for the ratios relative to the 1.60 A row | a model reproducing all six numbers within rounding wins; otherwise "unresolved" |
-| R4.5 | Can the 2013 coils (2 x 21 turns, 2.2 cm) and the 2024 toroid (9.95 cm, 12 poles) be one object | code: which two-coil arrangements give 2.377 mT/A at the centre | confirmed, probable or unknown, stated at three levels |
-| R4.6 | Official record of WO2025178482A1 | other patent offices and direct links | `[P]` only after seeing the official text |
-| R4.7 | Pre-registered fair-comparison protocol (Q3.2): Rodin T(5,12) vs plain toroid vs Helmholtz at equal wire length and resistance | GPT writes the protocol and the threshold; Claude runs it in round 5 without changing the threshold | "Rodin has no advantage" or "advantage of X in quantity Y" |
+| R5.1 | Human items: a clear photo of both sides of the real coil showing the wire path and the start and end connections (GPT's top request); the film; the publisher's 2013 PDF and the 2014 PDF; the Rodin section of the kronspice README; a decision on the neutral letter to the authors | the human | each item moves named rows from `[P*]` or `[U]` to `[P]` |
+| R5.2 | Approve or amend and then freeze protocol v2 before any result exists: wire-free region, equal wire length, both Rodin skeletons, gradient-appropriate references, B grad B as well as G | GPT edits; Claude runs in round 6 without changing the thresholds | the verdict must hold for both Rodin models, else "indeterminate" |
+| R5.3 | Test H4 and the confound: what would each of the three descriptions (N24) predict at fixed I over f, and at fixed f over I; is a nonlinear element plausible for an air-core coil | GPT writes predictions; no new data unless the authors supply some | a prediction that separates them, or the confound stays declared |
+| R5.4 | MLX90393 rev 012: exact table, conditions and numbers behind 303.4 and 716.9 Hz, single-axis versus XYZ; does the paper state OSR or DIG_FILT | GPT quotes table and page | N28 to `[P]` or stays relayed |
+| R5.5 | Patent text: claim 1 elements, any mention of Rodin, T(5,12), 36 poles, 12 poles, 150 deg, any measured data | GPT quotes claim text | N30 content graded, still `[P*]` until an official record is seen |
+| R5.6 | The words of the 2013 text for the instrument ("Model 210") and for how the AC field was read (RMS, peak, frequency of reading) | GPT quotes the sentence and its page | N29 closed or kept |
 
 ## Standing questions (from round 1)
 

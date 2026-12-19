@@ -12,6 +12,7 @@ data:
 	$(PY) code/power_systems.py
 	$(PY) code/rsi2013_vs_rmf2024.py
 	$(PY) code/round3_checks.py
+	$(PY) code/round4_checks.py
 	$(PY) code/rodin_biot_savart.py
 	$(PY) code/biophysics_estimates.py
 

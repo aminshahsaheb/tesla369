@@ -31,9 +31,14 @@ Computed by `code/rsi2013_vs_rmf2024.py`:
   100 Hz, where rounding dominates);
 * the theoretical field per ampere is constant, 2.36 to 2.41 mT/A (mean about 2.377), as a linear model requires; a single
   loop formula mu0 N / (2 r) with N = 42, r = 1.1 cm gives 2.399 mT/A, within 1 %;
-* the *measured* field per ampere falls with frequency (2.581, 2.440, 2.225, 1.933, 1.915 mT/A). This is a frequency effect,
-  not nonlinearity in current: the rows are at different frequencies. The paper's exponential fit reproduces the
-  experimental column to within 0.08 mT.
+* the *measured* field per ampere falls down the table (2.581, 2.440, 2.225, 1.933, 1.915 mT/A). **Correction (round 4):**
+  rounds 2 and 3 called this "a frequency effect, not nonlinearity in current". That was not justified: the drive is a fixed
+  voltage, so current falls as frequency rises (rank correlation -1.000) and the five rows cannot separate the two (N23).
+  An offset in I (B = 2.961 I - 0.63 mT), a power law (B ~ I^1.30) and a low-pass in f (corner 2.7 kHz) all describe the
+  column within a few printed digits (N24, fig10). The paper's own exponential fit in f reproduces the column to within
+  0.08 mT, which is again a description, not a mechanism.
+
+![Current and frequency are confounded](../../figures/fig10_confound_current_frequency.png)
 
 ## 4.3 The 2024 experimental column equals the 2013 one `[N]`
 
@@ -58,18 +63,29 @@ Matching the 2024 rows to the 2013 rows by current (1.60, 1.25, 0.60 A correspon
   (very unlikely at three rows to three significant digits); transcription from a shared internal data file.
   The right step is to ask the authors. This dossier alleges no intent.
 * A residual anomaly remains: the 2024 theory (2.438, 2.408, 2.167 mT/A) and simulation (2.550, 2.400, 1.833 mT/A) are
-  *not* constant per ampere, which a static linear model cannot produce. GPT's frequency explanation covers only the
-  experimental column. Open (doc 08, R3.3, R4.4).
+  *not* constant per ampere, which a static linear model cannot produce. A frequency explanation cannot cover them (a
+  steady-state model has no frequency). Exponents of B against I are 1.12 (theory) and 1.34 (simulation), against 1.30 for
+  the experiment (N25). Open (doc 08, R5.3).
 * **Round-3 checks** (`code/round3_checks.py`, fig09): (a) rounding of +-0.005 mT and +-0.005 A cannot equalise B/I across
   rows in any column (N12); (b) an offset model B = kI + b fits three points with b = -0.26, -0.69, -0.63 mT, one degree of
   freedom and no physical reading at zero current (N13); (c) relative to the 1.60 A row, the simulation column falls like
   the experiment column (0.941, 0.719 vs 0.945, 0.749) and not like the theory column (0.988, 0.889) (N14); (d) read as a
-  first-order low-pass, the 2013 experiment column has corner frequencies 2.32 to 2.77 kHz (N22), origin unidentified;
+  first-order low-pass, the 2013 experiment column has corner frequencies 2.32 to 2.77 kHz (N22), one description among three (N24);
   (e) toy `[T]`: independent instruments with 0.5, 1, 2 % error would print identical numbers in 3 of 3 rows with probability
   about 1e-2, 1.5e-3, 2e-4 (N19); (f) the 2013 theory slope equals one 42-turn loop of radius 1.1 cm, while two coaxial
   21-turn coils at Helmholtz spacing (assumed) give 1.717 mT/A (N20).
 
 ![Rounding and offset](../../figures/fig09_rounding_and_offset.png)
+
+* **Round-4 checks** (`code/round4_checks.py`, fig10 and fig11): (a) GPT's star polygon {12/5} is reproduced, 180.039 uT/A per
+  path, but it is a planar skeleton, so it neither confirms nor refutes the kronspice number 205.6 (N26); (b) current and
+  frequency are perfectly confounded in 2013 Table I (N23, N24, N25); (c) a small-coil picture (0.0953 mm wire, two
+  coaxial 21-turn coils of radius 1.1 cm) reaches at most 2.36 mT/A for non-overlapping coils, while two experimental rows
+  exceed the centre bound 2.399 (N27); (d) the pre-registered gradient metric over a 5 cm cube diverges as 1/h^2 because
+  the cube contains wire (N31, fig11); (e) per metre of wire the smooth T(5,12) gives 53 uT/A against 97 for plain loops of
+  the same radius (N33).
+
+![Gradient-protocol stress test](../../figures/fig11_gmax_protocol_stress.png)
 
 ## 4.4 Toy Biot-Savart model of a Rodin-type winding `[T]`
 

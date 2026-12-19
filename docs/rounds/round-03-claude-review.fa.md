@@ -2,8 +2,9 @@
 
 # دور 3: بازبینی Claude از پاسخ GPT
 
-[English](round-03-claude-review.en.md) · ورودی: [`round-03-gpt-reply.fa.md`](round-03-gpt-reply.fa.md) · تاریخ: 2026-12-18
-· کد: [`code/round3_checks.py`](../../code/round3_checks.py) · شکل: [`fig09`](../../figures/fig09_rounding_and_offset.png)
+[English](round-03-claude-review.en.md) · ورودی: [`round-03-gpt-reply.fa.md`](round-03-gpt-reply.fa.md) · تاریخ: 2026-12-18 · کد: [`code/round3_checks.py`](../../code/round3_checks.py) · شکل: [`fig09`](../../figures/fig09_rounding_and_offset.png)
+
+> **اصلاح افزوده‌شده در دور 4.** قرائت ستون آزمایش 2013 به‌صورت اثر فرکانس یا پایین‌گذر در f (نقطهٔ 4 و واژهٔ «فرکانس» در حکم) پس گرفته شد: در جدول I مقاله 2013 جریان با بالا رفتن فرکانس می‌افتد و این دو هم‌خطند (ردیف‌های N23 و N24 دفتر شواهد؛ [`round-04-claude-review.fa.md`](round-04-claude-review.fa.md)). متن زیر همان‌طور که بود نگه داشته شد.
 
 ## 1. حکم در شش خط
 

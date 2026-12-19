@@ -1,7 +1,8 @@
 # Round 3: Claude's review of GPT's reply
 
-[فارسی](round-03-claude-review.fa.md) · Input: [`round-03-gpt-reply.fa.md`](round-03-gpt-reply.fa.md) · Date: 2026-12-18
-· Code: [`code/round3_checks.py`](../../code/round3_checks.py) · Figure: [`fig09`](../../figures/fig09_rounding_and_offset.png)
+[فارسی](round-03-claude-review.fa.md) · Input: [`round-03-gpt-reply.fa.md`](round-03-gpt-reply.fa.md) · Date: 2026-12-18 · Code: [`code/round3_checks.py`](../../code/round3_checks.py) · Figure: [`fig09`](../../figures/fig09_rounding_and_offset.png)
+
+> **Correction added in round 4.** The reading of the 2013 experiment column as a frequency effect or a low-pass in f (point 4 and the verdict wording "frequency") is withdrawn: in 2013 Table I current falls as frequency rises, so the two are confounded (ledger N23, N24; [`round-04-claude-review.en.md`](round-04-claude-review.en.md)). The text below is kept as written.
 
 ## 1. Verdict in six lines
 

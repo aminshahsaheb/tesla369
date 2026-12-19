@@ -123,14 +123,14 @@ def fig04_rsi2013():
     a.text(1250, 0.55, "measured (gaussmeter)", color=ORANGE, fontsize=9.5, fontweight="bold")
     a.text(300, 4.35, "paper's exponential fit", color=INK2, fontsize=9)
     a.set_xlabel("frequency (Hz)"); a.set_ylabel("field at the sample (mT)")
-    a.set_title("(a) Field falls with frequency"); a.set_ylim(0.5, 4.8)
+    a.set_title("(a) Field falls down the table"); a.set_ylim(0.5, 4.8)
     b = ax[1]
     b.plot(d.f_Hz, d.B_over_I_theory, color=BLUE, lw=2, marker="o", ms=7)
     b.plot(d.f_Hz, d.B_over_I_exp, color=ORANGE, lw=2, marker="o", ms=7)
     b.text(900, 2.50, "theory: constant 2.38 mT/A\n(linear model)", color=BLUE, fontsize=9.5, fontweight="bold")
-    b.text(120, 1.90, "measured: falls with f", color=ORANGE, fontsize=9.5, fontweight="bold")
+    b.text(120, 1.90, "measured: falls down the table\n(f rises and I falls together)", color=ORANGE, fontsize=9.5, fontweight="bold")
     b.set_ylim(1.7, 2.8); b.set_xlabel("frequency (Hz)"); b.set_ylabel("B / I  (mT per ampere)")
-    b.set_title("(b) \"Non-linearity\" is a frequency effect")
+    b.set_title("(b) B/I falls; f and I are confounded")
     c = ax[2]
     c.scatter(d.f_Hz, d.V_drive_V, s=50, color=AQUA, zorder=3)
     c.axhline(11.0, color=AXIS, lw=1)
@@ -265,6 +265,104 @@ def fig08_chain():
     fig.savefig(FIG / "fig08_evidence_chain.png", **SAVE); plt.close(fig)
 
 
+def fig10_confound():
+    from round4_checks import two_models_2013
+    from rsi2013_vs_rmf2024 import RMF, RSI
+    I13 = np.array([r[2] for r in RSI]); f13 = [r[0] for r in RSI]
+    B13 = np.array([r[4] for r in RSI]); T13 = np.array([r[3] for r in RSI])
+    fig, ax = plt.subplots(1, 3, figsize=(13.4, 4.4))
+    a = ax[0]
+    a.plot(I13, T13 / I13, color=INK2, lw=1.6, marker="o", ms=5)
+    a.plot([r[0] for r in RMF], [r[1] / r[0] for r in RMF], color=BLUE, lw=2, marker="s", ms=6)
+    a.plot([r[0] for r in RMF], [r[2] / r[0] for r in RMF], color=AQUA, lw=2, marker="^", ms=7)
+    a.plot(I13, B13 / I13, color=ORANGE, lw=2, marker="o", ms=7)
+    offs = [(7, 5), (7, 5), (7, -4), (-6, -17), (7, -14)]
+    for i, (x, y) in enumerate(zip(I13, B13 / I13)):
+        a.annotate(f"{f13[i]} Hz", (x, y), textcoords="offset points", xytext=offs[i], fontsize=8, color=INK2,
+                   ha="left" if offs[i][0] > 0 else "right")
+    from matplotlib.lines import Line2D as _L
+    a.legend(handles=[_L([], [], color=INK2, marker="o", lw=1.6, label="2013 theory (flat)"),
+                      _L([], [], color=BLUE, marker="s", lw=2, label="2024 theory"),
+                      _L([], [], color=AQUA, marker="^", lw=2, label="2024 simulation"),
+                      _L([], [], color=ORANGE, marker="o", lw=2, label="experiment (2013 five rows;\n2024 three rows, same values)")],
+             loc="lower right", fontsize=8.5, frameon=False)
+    a.set_xlabel("current I (A)"); a.set_ylabel("B / I  (mT per ampere)"); a.set_ylim(1.7, 2.75)
+    a.set_title("(a) B/I rises with I (labels: Hz of 2013)")
+    m = two_models_2013()
+    Ig = np.linspace(0.55, 1.65, 200)
+    fg = np.interp(Ig, I13[::-1], np.array(f13, float)[::-1])
+    b = ax[1]
+    b.scatter(I13, B13, s=55, color=ORANGE, zorder=4)
+    b.plot(Ig, m["offset_k_mT_per_A"] * Ig + m["offset_b_mT"], color=BLUE, lw=2)
+    b.plot(Ig, m["lowpass_a_mT_per_A"] * Ig / np.sqrt(1 + (fg / m["lowpass_fc_Hz"]) ** 2), color=AQUA, lw=2, ls="--")
+    b.plot(Ig, m["power_a"] * Ig ** m["power_n"], color=YELLOW, lw=2, ls=":")
+    b.set_xlabel("current I (A)"); b.set_ylabel("measured B (mT)")
+    b.set_title("(b) Three 2-parameter curves, one dataset")
+    from matplotlib.lines import Line2D
+    b.legend(handles=[Line2D([], [], color=BLUE, lw=2, label=f"offset: B = {m['offset_k_mT_per_A']} I {m['offset_b_mT']:+} mT"),
+                      Line2D([], [], color=AQUA, lw=2, ls="--", label=f"low-pass in f, corner {m['lowpass_fc_Hz']:.0f} Hz"),
+                      Line2D([], [], color=YELLOW, lw=2, ls=":", label=f"power law: B ~ I^{m['power_n']}")],
+             loc="upper left", fontsize=8.5, frameon=False)
+    c = ax[2]
+    rows = [("offset (I only)", BLUE, "o", m["offset_k_mT_per_A"] * I13 + m["offset_b_mT"]),
+            ("low-pass (f only)", AQUA, "s", m["lowpass_a_mT_per_A"] * I13 / np.sqrt(1 + (np.array(f13, float) / m["lowpass_fc_Hz"]) ** 2)),
+            ("power law (I only)", YELLOW, "^", m["power_a"] * I13 ** m["power_n"])]
+    x = np.arange(len(I13))
+    for k, (name, col, mk, pred) in enumerate(rows):
+        c.scatter(x + (k - 1) * 0.18, B13 - pred, s=45, color=col, marker=mk, zorder=3)
+    c.axhline(0, color=AXIS, lw=1)
+    c.axhspan(-0.005, 0.005, color=GRID, zorder=0)
+    c.set_xticks(x); c.set_xticklabels([f"{f} Hz\n{i:.2f} A" for f, i in zip(f13, I13)], fontsize=8)
+    c.set_ylabel("measured minus fit (mT)"); c.set_ylim(-0.06, 0.06)
+    c.text(0.0, 0.050, "grey band: half of the last printed digit", color=INK2, fontsize=8.5)
+    c.set_title("(c) Residuals: no row decides")
+    fig.suptitle("2013 Table I: frequency and current move together, so the rows cannot tell which one acts",
+                 x=0.01, ha="left", fontsize=12, fontweight="bold", y=1.03)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig10_confound_current_frequency.png", **SAVE); plt.close(fig)
+
+
+def fig11_gmax_stress():
+    d = pd.read_csv(DATA / "round4_gmax_stress.csv")
+    fig, ax = plt.subplots(1, 2, figsize=(11.6, 4.4))
+    a = ax[0]
+    cube = d[d.region == "5 cm cube"]
+    spec = [("Rodin B: chord star {12/5}, 1 path", ORANGE, "Rodin skeleton (chords)"),
+            ("Helmholtz R=3.2125 cm", BLUE, "Helmholtz pair")]
+    for name, col, lab in spec:
+        for shift, ls in (("0", "-"), ("h/3", "--")):
+            q = cube[(cube.model == name) & (cube["shift"].astype(str) == shift)].sort_values("h_mm")
+            a.plot(q.h_mm, q.Gmax_T_per_m_per_A, color=col, lw=2, ls=ls, marker="o", ms=5)
+    hh = np.array([1.25, 5.0])
+    a.plot(hh, 16.4 * (1.25 / hh) ** 2, color=AXIS, lw=1.4, ls=":")
+    a.text(5.4, 3.8, "reference slope 1/h\u00b2", color=INK2, fontsize=9)
+    a.set_xscale("log"); a.set_yscale("log"); a.set_xlim(6.0, 1.0)
+    a.set_xticks([5, 2.5, 1.25]); a.set_xticklabels(["5", "2.5", "1.25"]); a.minorticks_off()
+    a.set_xlabel("grid and difference step h (mm)"); a.set_ylabel("G_max in the 5 cm cube (T/m per A)")
+    a.set_title("(a) Cube with wire inside: set by the grid")
+    from matplotlib.lines import Line2D
+    a.legend(handles=[Line2D([], [], color=ORANGE, lw=2, label="Rodin skeleton"), Line2D([], [], color=BLUE, lw=2, label="Helmholtz pair"),
+                      Line2D([], [], color=INK2, lw=2, ls="-", label="grid origin at centre"),
+                      Line2D([], [], color=INK2, lw=2, ls="--", label="grid shifted by h/3")],
+             loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=8.5, frameon=False)
+    b = ax[1]
+    sph = d[d.region == "sphere r=1 cm"]
+    cols = {"Rodin B: chord star {12/5}, 1 path": (ORANGE, "Rodin B, chords"), "Rodin A: smooth T(5,12), 1 path": (YELLOW, "Rodin A, smooth knot"),
+            "Helmholtz R=3.2125 cm": (BLUE, "Helmholtz"), "anti-Helmholtz R=3.2125 cm": (AQUA, "anti-Helmholtz")}
+    for name, (col, lab) in cols.items():
+        q = sph[sph.model == name].sort_values("h_mm")
+        b.plot(q.h_mm, q.Gmax_T_per_m_per_A, color=col, lw=2, marker="o", ms=5)
+        b.text(0.57, q.Gmax_T_per_m_per_A.iloc[-1] * 1.25, lab, color=INK, fontsize=9, fontweight="bold", va="bottom")
+    b.set_xscale("log"); b.set_yscale("log"); b.set_xlim(3.0, 0.2)
+    b.set_xticks([2.5, 1.25, 0.625]); b.set_xticklabels(["2.5", "1.25", "0.625"]); b.minorticks_off()
+    b.set_xlabel("grid and difference step h (mm)"); b.set_ylabel("G_max in a 1 cm sphere (T/m per A)")
+    b.set_title("(b) Wire-free sphere: converges")
+    fig.suptitle("Why the pre-registered cube metric cannot be frozen as written", x=0.01, ha="left",
+                 fontsize=12, fontweight="bold", y=1.03)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig11_gmax_protocol_stress.png", **SAVE); plt.close(fig)
+
+
 def fig09_rounding_offset():
     """Round 3: rounding cannot equalise B/I; the offset model has a negative intercept."""
     import round3_checks as r3
@@ -307,5 +405,5 @@ def fig09_rounding_offset():
 
 
 if __name__ == "__main__":
-    for fn in (fig01_mod9, fig02_base_b, fig03_power, fig04_rsi2013, fig05_rmf_vs_rsi, fig06_toy_model, fig07_budget, fig08_chain, fig09_rounding_offset):
+    for fn in (fig01_mod9, fig02_base_b, fig03_power, fig04_rsi2013, fig05_rmf_vs_rsi, fig06_toy_model, fig07_budget, fig08_chain, fig09_rounding_offset, fig10_confound, fig11_gmax_stress):
         fn(); print("ok", fn.__name__)

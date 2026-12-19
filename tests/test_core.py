@@ -21,6 +21,7 @@ from power_systems import SYSTEMS, power  # noqa: E402
 from rodin_biot_savart import (MU0, circle_loop, polyline_field, torus_knot)  # noqa: E402
 from rsi2013_vs_rmf2024 import R_MEAN, R_SERIES, RMF, RSI, N_TURNS  # noqa: E402
 import round3_checks as r3  # noqa: E402
+import round4_checks as r4  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -225,6 +226,88 @@ class TestRound3(unittest.TestCase):
         w = r3.wire_check()
         self.assertAlmostEqual(w["length_m"], 2.903, places=3)
         self.assertAlmostEqual(w["diameter_mm"], 0.0953, places=4)
+
+
+class TestRound4(unittest.TestCase):
+    def test_star_polygon_closed_form_matches_exact_polyline(self):
+        exact = polyline_field(r4.star_points(), np.zeros(3))[2]
+        self.assertAlmostEqual(exact * 1e6, 180.039, places=3)
+        self.assertAlmostEqual(r4.star_closed_form() * 1e6, exact * 1e6, places=6)
+        self.assertAlmostEqual(r4.star_chord_distance() * 100, 1.2876, places=3)
+
+    def test_star_midpoint_quadrature_converges_like_gpt_table(self):
+        exact = r4.star_closed_form() * 1e6
+        self.assertAlmostEqual(r4.star_midpoint(1) * 1e6, 695.616, places=2)
+        self.assertAlmostEqual(r4.star_midpoint(8) * 1e6, 178.607, places=2)
+        self.assertLess(abs(r4.star_midpoint(256) * 1e6 - exact) / exact, 1e-5)
+
+    def test_star_is_not_the_smooth_knot_and_numerology_traps(self):
+        smooth = polyline_field(torus_knot(5, 12), np.zeros(3))[2]
+        ratio = r4.star_closed_form() / smooth
+        self.assertAlmostEqual(ratio, 2.0014, places=3)            # a coincidence between unrelated geometries
+        self.assertAlmostEqual(2 * r4.star_closed_form() * 1e6 / 205.604, 1.7513, places=3)   # near 21/12, not evidence
+
+    def test_current_and_frequency_are_perfectly_confounded_in_2013(self):
+        f = [r[0] for r in RSI]
+        i = [r[2] for r in RSI]
+        self.assertAlmostEqual(r4.rank_corr(i, f), -1.0, places=9)
+        v = [r[1] * r[2] for r in RSI]
+        self.assertLess((max(v) - min(v)) / np.mean(v), 0.01)       # fixed-voltage drive within 1 %
+
+    def test_three_two_parameter_descriptions_fit_equally_well(self):
+        m = r4.two_models_2013()
+        self.assertAlmostEqual(m["offset_k_mT_per_A"], 2.961, places=3)
+        self.assertAlmostEqual(m["offset_b_mT"], -0.63, places=2)
+        for key in ("offset_rms_mT", "lowpass_rms_mT", "power_rms_mT"):
+            self.assertLess(m[key], 0.03)                           # a few printed digits (0.01 mT) at most
+        self.assertLess(abs(m["offset_rms_mT"] - m["lowpass_rms_mT"]), 0.005)
+
+    def test_power_law_exponents_of_b_against_i(self):
+        e = {r["column"]: r["exponent_ends"] for r in r4.exponents()}
+        self.assertAlmostEqual(e["2024 theory"], 1.12, places=2)
+        self.assertAlmostEqual(e["2024 simulation"], 1.336, places=3)
+        self.assertAlmostEqual(e["2024 experiment"], 1.295, places=3)
+        self.assertAlmostEqual(e["2013 theory"], 0.987, places=3)
+
+    def test_100hz_experiment_row_exceeds_coincident_two_coil_bound(self):
+        bound = MU0 * 42 / (2 * 1.1e-2) * 1e3                       # mT/A, all 42 turns in one plane
+        self.assertAlmostEqual(bound, 2.399, places=3)
+        self.assertGreater(RSI[0][4] / RSI[0][2], bound * 1.07)
+        self.assertIsNone(r4.two_ring_separation_for(2.440))
+        self.assertAlmostEqual(r4.two_ring_separation_for(2.377) * 1e3, 1.728, places=2)
+
+    def test_finite_single_layer_coils_stay_below_ideal_rings(self):
+        rows = [r for r in r4.small_coil_rows() if r["wire"].startswith("enamelled") and r["coils_overlap"] == 0]
+        self.assertTrue(all(r["B_over_I_mT_per_A"] < 2.36 for r in rows))
+
+    def test_loop_field_matches_polyline_and_helmholtz_centre(self):
+        p = np.array([[0.004, 0.003, 0.006]])
+        a = r4.loop_field(p, 3.2125e-2, 0.0)[0]
+        b = polyline_field(circle_loop(3.2125e-2, 20000), p[0])
+        self.assertLess(np.max(np.abs(a - b)) / np.max(np.abs(b)), 1e-6)
+        h = r4.LoopPair(3.2125e-2, 3.2125e-2, +1).field(np.zeros((1, 3)))[0, 2]
+        self.assertAlmostEqual(h, (4 / 5) ** 1.5 * MU0 / 3.2125e-2, places=12)
+
+    def test_cube_metric_depends_on_grid_origin_when_wire_is_inside(self):
+        fld = r4.models()["Rodin B: chord star {12/5}, 1 path"]
+        h = 2.5e-3
+        g0 = r4.grad_frobenius(r4.cube_nodes(2.5e-2, h), fld, h).max()
+        g1 = r4.grad_frobenius(r4.cube_nodes(2.5e-2, h, shift=h / 3), fld, h).max()
+        self.assertGreater(g0 / g1, 5.0)                            # same geometry, same h, origin shifted by h/3
+
+    def test_sphere_metric_converges_when_region_is_wire_free(self):
+        fld = r4.models()["Rodin B: chord star {12/5}, 1 path"]
+        g = [r4.grad_frobenius(r4.sphere_nodes(1e-2, h), fld, h).max() for h in (1.25e-3, 0.625e-3)]
+        self.assertLess(abs(g[0] - g[1]) / g[1], 0.05)
+
+    def test_wire_efficiency_and_mlx_timing(self):
+        w = r4.wire_efficiency()
+        self.assertAlmostEqual(w["T(5,12) smooth"], 52.97, places=1)
+        self.assertAlmostEqual(w["plain loops r=3.2125 cm"], 96.90, places=1)
+        t = r4.mlx_timing()
+        self.assertAlmostEqual(t["tconvm_min_ms"], 0.192, places=3)
+        self.assertAlmostEqual(t["tconvm_max_ms"], 66.56, places=2)
+        self.assertLess(t["nyquist_Hz"], 800)                       # XYZ+temperature cycle: Nyquist below 800 Hz
 
 
 if __name__ == "__main__":

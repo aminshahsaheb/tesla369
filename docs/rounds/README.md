@@ -14,7 +14,10 @@ as a record, not as a source.
 | 3 | [`round-03-prompt-for-gpt.fa.md`](round-03-prompt-for-gpt.fa.md), [`.en.md`](round-03-prompt-for-gpt.en.md) | the prompt for GPT (tasks R3.1 to R3.10). The Persian text is the one that was sent |
 | 3 | [`round-03-gpt-reply.fa.md`](round-03-gpt-reply.fa.md) | GPT's reply (raw archive). Persian |
 | 3 | [`round-03-claude-review.en.md`](round-03-claude-review.en.md), [`.fa.md`](round-03-claude-review.fa.md) | Claude's review: accepted, corrected, added; the correction about 205.6; a neutral set of questions for the authors |
-| 4 | [`round-04-prompt-for-gpt.fa.md`](round-04-prompt-for-gpt.fa.md), [`.en.md`](round-04-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R4.2 to R4.7; section 4 is for the human to fill). The Persian text is the one to send |
+| 4 | [`round-04-prompt-for-gpt.fa.md`](round-04-prompt-for-gpt.fa.md), [`.en.md`](round-04-prompt-for-gpt.en.md) | the prompt for GPT (tasks R4.2 to R4.7). The Persian text is the one that was sent |
+| 4 | [`round-04-gpt-reply.fa.md`](round-04-gpt-reply.fa.md) | GPT's reply (raw archive). Persian |
+| 4 | [`round-04-claude-review.en.md`](round-04-claude-review.en.md), [`.fa.md`](round-04-claude-review.fa.md) | Claude's review: the withdrawn "frequency effect" claim, the star polygon, the protocol stress test, protocol v2 draft |
+| 5 | [`round-05-prompt-for-gpt.fa.md`](round-05-prompt-for-gpt.fa.md), [`.en.md`](round-05-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R5.2 to R5.6; section 4 is for the human to fill). The Persian text is the one to send |
 
 How to run a new round: (1) send the latest prompt to the other assistant; (2) save its reply as `round-NN-<who>-reply.<lang>.md` marked "raw";
 (3) write a review in the same format as round 2; (4) update `docs/*/07-evidence-ledger.md` and `08-open-questions.md`;
@@ -23,5 +26,5 @@ How to run a new round: (1) send the latest prompt to the other assistant; (2) s
 ---
 
 **فارسی:** این پوشه گزارش کار سه‌نفره است: انسان (پرسش و تصمیم)، Claude (منبع، بررسی مستقل، مدل) و GPT (بازبینی انتقادی و بازتولید). هر دور = پرامپت + پاسخ + بازبینی.
-خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (اکنون دور 4 آماده است: `round-04-prompt-for-gpt.fa.md`): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
+خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (اکنون دور 5 آماده است: `round-05-prompt-for-gpt.fa.md`): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
 دفتر شواهد و پرسش‌های باز را به‌روز کن و پرامپت بعدی را بساز.

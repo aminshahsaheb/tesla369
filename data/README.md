@@ -9,6 +9,7 @@ Regenerate with `make data`.
 | `polyphase_power.csv` | instantaneous power statistics for four phase systems | computed |
 | `rsi2013_table1_derived.csv` | Table I of the 2013 RSI paper plus derived columns (drive voltage, inferred inductance, B/I, exp-theory %, fit residual, Joule power) | **transcribed**, then computed |
 | `rmf2024_vs_rsi2013.csv` | the three rows of Table II of the 2024 RMF paper beside the matching 2013 rows | **transcribed**, then computed |
+| `round4_confound.csv`, `round4_star_polygon.csv`, `round4_small_coil.csv`, `round4_gmax_stress.csv` | round 4: per-row drive voltage and B/I of the 2013 table; star-polygon convergence; two-coil field against coil separation; G_max stress test over grid step, grid origin and region | computed by `code/round4_checks.py` |
 | `rmf2024_rounding_and_offset.csv` | round 3: B/I with rounding intervals, offset fits (k, b), through-origin slopes for the three 2024 columns | computed from the transcribed Table II |
 | `biot_savart_toy_model.csv`, `biot_savart_gradients.csv` | toy-model centre field and gradient tensor for several windings (grade T) | computed |
 | `biophysics_budget.csv` | order-of-magnitude coupling estimates (Faraday, Joule, cyclotron, Zeeman, gradient force) | computed |

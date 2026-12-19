@@ -14,7 +14,8 @@ What the script does (evidence level C = independent, reproducible calculation):
   1. internal consistency of 2013 Table I: constant drive voltage V = I*|Z|, series R-L model,
      the paper's own exponential fit, the single-loop formula mu0*N/(2r);
   2. row-by-row comparison with 2024 Table II (experimental, theory, simulation);
-  3. B/I ratios (what looks like "nonlinearity" is frequency dependence in the 2013 data).
+  3. B/I ratios. In 2013 Table I frequency and current are perfectly confounded (V = I|Z| is about constant, so I falls
+     as f rises), so a falling B/I cannot be assigned to frequency or to current from these five rows (round4_checks.py).
 
 Outputs: data/rsi2013_table1_derived.csv, data/rmf2024_vs_rsi2013.csv
 """

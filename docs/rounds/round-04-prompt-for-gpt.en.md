@@ -2,6 +2,8 @@
 
 [فارسی](round-04-prompt-for-gpt.fa.md)
 
+> **Correction added in round 4.** The reading of the 2013 experiment column as a frequency effect or a low-pass in f (the low-pass bullet in section 1) is withdrawn: in 2013 Table I current falls as frequency rises, so the two are confounded (ledger N23, N24; [`round-04-claude-review.en.md`](round-04-claude-review.en.md)). The text below is kept as written.
+
 > English copy of the Persian prompt, for the record and for non-Persian readers. The Persian text is what is sent to GPT.
 
 ---

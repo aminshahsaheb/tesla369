@@ -1,0 +1,35 @@
+model,region,h_mm,shift,Gmax_T_per_m_per_A
+"Rodin A: smooth T(5,12), 1 path",5 cm cube,5.0,0,0.0581
+"Rodin A: smooth T(5,12), 1 path",5 cm cube,5.0,h/3,0.0998
+"Rodin A: smooth T(5,12), 1 path",5 cm cube,2.5,0,0.198
+"Rodin A: smooth T(5,12), 1 path",5 cm cube,2.5,h/3,0.375
+"Rodin B: chord star {12/5}, 1 path",5 cm cube,5.0,0,1.01
+"Rodin B: chord star {12/5}, 1 path",5 cm cube,5.0,h/3,0.0481
+"Rodin B: chord star {12/5}, 1 path",5 cm cube,2.5,0,3.32
+"Rodin B: chord star {12/5}, 1 path",5 cm cube,2.5,h/3,0.15
+"Rodin B: chord star {12/5}, 1 path",5 cm cube,1.25,0,16.4
+"Rodin B: chord star {12/5}, 1 path",5 cm cube,1.25,h/3,0.513
+Helmholtz R=3.2125 cm,5 cm cube,5.0,0,0.0273
+Helmholtz R=3.2125 cm,5 cm cube,5.0,h/3,0.0434
+Helmholtz R=3.2125 cm,5 cm cube,2.5,0,0.0613
+Helmholtz R=3.2125 cm,5 cm cube,2.5,h/3,0.208
+Helmholtz R=3.2125 cm,5 cm cube,1.25,0,0.511
+Helmholtz R=3.2125 cm,5 cm cube,1.25,h/3,0.497
+anti-Helmholtz R=3.2125 cm,5 cm cube,5.0,0,0.0153
+anti-Helmholtz R=3.2125 cm,5 cm cube,5.0,h/3,0.0373
+anti-Helmholtz R=3.2125 cm,5 cm cube,2.5,0,0.113
+anti-Helmholtz R=3.2125 cm,5 cm cube,2.5,h/3,0.0908
+anti-Helmholtz R=3.2125 cm,5 cm cube,1.25,0,0.039
+anti-Helmholtz R=3.2125 cm,5 cm cube,1.25,h/3,0.0566
+"Rodin A: smooth T(5,12), 1 path",sphere r=1 cm,2.5,0,0.00485
+"Rodin A: smooth T(5,12), 1 path",sphere r=1 cm,1.25,0,0.0036
+"Rodin A: smooth T(5,12), 1 path",sphere r=1 cm,0.625,0,0.00384
+"Rodin B: chord star {12/5}, 1 path",sphere r=1 cm,2.5,0,0.0983
+"Rodin B: chord star {12/5}, 1 path",sphere r=1 cm,1.25,0,0.0646
+"Rodin B: chord star {12/5}, 1 path",sphere r=1 cm,0.625,0,0.0633
+Helmholtz R=3.2125 cm,sphere r=1 cm,2.5,0,0.000128
+Helmholtz R=3.2125 cm,sphere r=1 cm,1.25,0,0.000126
+Helmholtz R=3.2125 cm,sphere r=1 cm,0.625,0,0.000126
+anti-Helmholtz R=3.2125 cm,sphere r=1 cm,2.5,0,0.000963
+anti-Helmholtz R=3.2125 cm,sphere r=1 cm,1.25,0,0.000966
+anti-Helmholtz R=3.2125 cm,sphere r=1 cm,0.625,0,0.000966
