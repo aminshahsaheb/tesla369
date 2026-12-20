@@ -3,6 +3,8 @@
 [فارسی](round-04-claude-review.fa.md) · Input: [`round-04-gpt-reply.fa.md`](round-04-gpt-reply.fa.md) · Date: 2026-12-19
 · Code: [`code/round4_checks.py`](../../code/round4_checks.py) · Figures: [`fig10`](../../figures/fig10_confound_current_frequency.png), [`fig11`](../../figures/fig11_gmax_protocol_stress.png)
 
+> **Corrections added in round 5** ([`round-05-claude-review.en.md`](round-05-claude-review.en.md)): (1) the statement that a wire-free sphere "converges" is wrong by the 1 % criterion: the lattice maximum under-reads the true maximum, which lies on the sphere surface (ledger N31, N35, fig12); (2) the MLX90393 numbers taken from the old rev 002 (cycle 0.776 ms, 1.29 kHz, Nyquist 644 Hz) are superseded by the official rev 012 tables (N28); (3) "at most 2.36 mT/A" for the small-coil pair belongs to the 0.0953 mm pitch; at the 0.11 mm pitch the value is 2.348 (N27). The text below is kept as written.
+
 ## 1. Verdict in six lines
 
 1. GPT's round is careful. It wrote independent code for the chord geometry with a convergence table (I reproduced it to the printed digit), refused to turn a planar skeleton into a refutation, noticed that the manual it found is for Model 2100 and not Model 210, criticised my coincidence toy for its assumptions, and wrote a pre-registered protocol.

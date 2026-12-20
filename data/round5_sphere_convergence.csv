@@ -1,0 +1,25 @@
+model,what,h_mm,nseg,M1
+"Rodin B: chord star {12/5}, 1 path","grid max, stencil = h",1.25,,0.06459
+"Rodin B: chord star {12/5}, 1 path","grid max, stencil = h",0.625,,0.06333
+"Rodin B: chord star {12/5}, 1 path","grid max, stencil = h",0.3125,,0.06331
+"Rodin B: chord star {12/5}, 1 path","grid max, stencil = h",0.15625,,0.06341
+Helmholtz R=3.2125 cm,"grid max, stencil = h",1.25,,0.0001263
+Helmholtz R=3.2125 cm,"grid max, stencil = h",0.625,,0.0001259
+Helmholtz R=3.2125 cm,"grid max, stencil = h",0.3125,,0.0001258
+Helmholtz R=3.2125 cm,"grid max, stencil = h",0.15625,,0.0001258
+anti-Helmholtz R=3.2125 cm,"grid max, stencil = h",1.25,,0.0009656
+anti-Helmholtz R=3.2125 cm,"grid max, stencil = h",0.625,,0.000966
+anti-Helmholtz R=3.2125 cm,"grid max, stencil = h",0.3125,,0.0009662
+anti-Helmholtz R=3.2125 cm,"grid max, stencil = h",0.15625,,0.0009663
+"Rodin A: smooth T(5,12), 1 path","grid max, stencil = h",1.25,600,0.003598
+"Rodin A: smooth T(5,12), 1 path","grid max, stencil = h",0.625,600,0.00384
+"Rodin A: smooth T(5,12), 1 path","grid max, stencil = h",1.25,1200,0.003639
+"Rodin A: smooth T(5,12), 1 path","grid max, stencil = h",0.625,1200,0.003874
+"Rodin A: smooth T(5,12), 1 path","grid max, stencil = h",1.25,2400,0.00365
+"Rodin A: smooth T(5,12), 1 path","grid max, stencil = h",0.625,2400,0.003883
+"Rodin B: chord star {12/5}, 1 path","surface max (refined), stencil 0.02 mm",,,0.0638
+Helmholtz R=3.2125 cm,"surface max (refined), stencil 0.02 mm",,,0.0001258
+anti-Helmholtz R=3.2125 cm,"surface max (refined), stencil 0.02 mm",,,0.0009663
+"Rodin A: smooth T(5,12), 1 path","surface max (refined), stencil 0.02 mm",,1200,0.004327
+"Rodin A: smooth T(5,12), 1 path","surface max (refined), stencil 0.02 mm",,2400,0.004337
+"Rodin A: smooth T(5,12), 1 path","surface max (refined), stencil 0.02 mm",,4800,0.00434

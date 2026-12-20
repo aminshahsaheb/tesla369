@@ -4,6 +4,8 @@
 
 > The Persian text is the one to send. This English copy is for readers of the repository.
 
+> **Corrections added in round 5** ([`round-05-claude-review.en.md`](round-05-claude-review.en.md)): (1) the statement that a wire-free sphere "converges" is wrong by the 1 % criterion: the lattice maximum under-reads the true maximum, which lies on the sphere surface (ledger N31, N35, fig12); (2) the MLX90393 numbers taken from the old rev 002 (cycle 0.776 ms, 1.29 kHz, Nyquist 644 Hz) are superseded by the official rev 012 tables (N28); (3) "at most 2.36 mT/A" for the small-coil pair belongs to the 0.0953 mm pitch; at the 0.11 mm pitch the value is 2.348 (N27). The text below is kept as written.
+
 ---
 
 # Round 5 file: current and frequency are confounded, protocol v2, and what still needs a person

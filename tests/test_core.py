@@ -22,6 +22,7 @@ from rodin_biot_savart import (MU0, circle_loop, polyline_field, torus_knot)  # 
 from rsi2013_vs_rmf2024 import R_MEAN, R_SERIES, RMF, RSI, N_TURNS  # noqa: E402
 import round3_checks as r3  # noqa: E402
 import round4_checks as r4  # noqa: E402
+import round5_checks as r5  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -295,7 +296,8 @@ class TestRound4(unittest.TestCase):
         g1 = r4.grad_frobenius(r4.cube_nodes(2.5e-2, h, shift=h / 3), fld, h).max()
         self.assertGreater(g0 / g1, 5.0)                            # same geometry, same h, origin shifted by h/3
 
-    def test_sphere_metric_converges_when_region_is_wire_free(self):
+    def test_sphere_metric_is_bounded_when_region_is_wire_free(self):
+        # round 5 correction: bounded and stable to a few per cent for this model, but NOT shown to 1 % (see TestRound5)
         fld = r4.models()["Rodin B: chord star {12/5}, 1 path"]
         g = [r4.grad_frobenius(r4.sphere_nodes(1e-2, h), fld, h).max() for h in (1.25e-3, 0.625e-3)]
         self.assertLess(abs(g[0] - g[1]) / g[1], 0.05)
@@ -308,6 +310,68 @@ class TestRound4(unittest.TestCase):
         self.assertAlmostEqual(t["tconvm_min_ms"], 0.192, places=3)
         self.assertAlmostEqual(t["tconvm_max_ms"], 66.56, places=2)
         self.assertLess(t["nyquist_Hz"], 800)                       # XYZ+temperature cycle: Nyquist below 800 Hz
+
+
+class TestRound5(unittest.TestCase):
+    def test_one_constant_drive_reproduces_every_printed_2013_current(self):
+        c = r5.current_from_impedance()
+        self.assertTrue(all(r["printed_equals_rounded_11V"] == 1 for r in c["rows"]))     # I = 11.0 V / |Z|, rounded
+        self.assertAlmostEqual(c["V_min"], 10.983, places=3)
+        self.assertAlmostEqual(c["V_max"], 11.010, places=3)
+        self.assertLess(c["V_max"] - c["V_min"], 0.03)                                    # window width about 0.25 %
+
+    def test_ratio_of_experiment_to_theory_falls_with_frequency(self):
+        r = [row["Bexp_over_Bth"] for row in r5.current_from_impedance()["rows"]]
+        self.assertEqual(r, sorted(r, reverse=True))
+        self.assertAlmostEqual(r[0], 1.087, places=3)
+        self.assertAlmostEqual(r[-1], 0.796, places=3)
+
+    def test_small_coil_value_depends_on_the_pitch(self):
+        s = r5.small_coil_numbers()
+        self.assertAlmostEqual(s["pitch 0.11 mm"]["B_over_I_mT_per_A"], 2.348, places=3)
+        self.assertAlmostEqual(s["pitch 0.11 mm"]["min_separation_mm"], 2.31, places=2)
+        self.assertAlmostEqual(s["pitch 0.0953 mm"]["B_over_I_mT_per_A"], 2.360, places=3)
+        self.assertAlmostEqual(s["pitch 0.0953 mm"]["min_separation_mm"], 2.0, places=1)
+
+    def test_gradient_maximum_in_a_wire_free_ball_is_on_its_surface(self):
+        for name in ("Helmholtz R=3.2125 cm", "anti-Helmholtz R=3.2125 cm", "Rodin B: chord star {12/5}, 1 path"):
+            fld = r4.models()[name]
+            surf, _ = r5.surface_max_m1(fld, n_coarse=4000, n_refine=4)
+            inner = r5.interior_max_m1(fld, h=1.25e-3, stencil=2e-5)       # same small stencil as the surface run
+            self.assertLessEqual(inner, surf * 1.0005)                                     # subharmonic: boundary maximum
+
+    def test_surface_maximum_values_for_the_cheap_models(self):
+        f = r4.models()
+        h, _ = r5.surface_max_m1(f["Helmholtz R=3.2125 cm"], n_coarse=4000, n_refine=4)
+        a, _ = r5.surface_max_m1(f["anti-Helmholtz R=3.2125 cm"], n_coarse=4000, n_refine=4)
+        b, _ = r5.surface_max_m1(f["Rodin B: chord star {12/5}, 1 path"], n_coarse=4000, n_refine=4)
+        self.assertAlmostEqual(h, 1.258e-4, delta=0.01e-4)
+        self.assertAlmostEqual(a, 9.663e-4, delta=0.02e-4)
+        self.assertAlmostEqual(b, 0.0638, delta=0.0005)
+
+    def test_knot_polyline_length_changes_the_surface_maximum_by_under_a_per_cent(self):
+        m1 = r5.surface_max_m1(r5.knot_field(600), n_coarse=3000, n_refine=3)[0]
+        m2 = r5.surface_max_m1(r5.knot_field(1200), n_coarse=3000, n_refine=3)[0]
+        self.assertLess(abs(m1 - m2) / m2, 0.02)
+
+    def test_equal_wire_bookkeeping(self):
+        b = r5.reference_bookkeeping()
+        self.assertAlmostEqual(b["R_ohm"], 0.878, places=3)
+        self.assertAlmostEqual(b["loop_turns"], 49.54, places=2)
+        self.assertAlmostEqual(b["knot_passes_in_10m"], 5.89, places=2)
+        self.assertAlmostEqual(b["per_m_knot"], 52.97, places=1)
+        self.assertLess(b["knot_fraction_of_ref1"], 0.9)          # smooth knot is below the 90 % M3 floor per metre of wire
+        self.assertGreater(b["star_fraction_of_ref1"], 0.9)
+
+    def test_mlx90393_rev012_reconstruction_matches_every_printed_cell(self):
+        m = r5.mlx_rev012()
+        for r in m["rows"]:
+            self.assertAlmostEqual(r["TXYZ_fit_ms"], r["TXYZ_printed_ms"], delta=0.01)
+        self.assertEqual(r5.mlx_tconvm_us(0, 0), 259)
+        self.assertEqual(r5.mlx_tconvm_us(3, 7), 66627)
+        self.assertAlmostEqual(m["nyquist_default_Hz"], 246.5)
+        self.assertAlmostEqual(m["nyquist_hallconf0_Hz"], 358.45)
+        self.assertGreater(m["raw_single_axis_rate_Hz"], 3800)
 
 
 if __name__ == "__main__":

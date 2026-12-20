@@ -1,0 +1,5 @@
+model,M2_surface_max,M2_interior_grid_max,interior_over_surface
+"Rodin A: smooth T(5,12), 1 path",1.754e-07,1.493e-07,0.8509
+"Rodin B: chord star {12/5}, 1 path",1.306e-05,1.296e-05,0.9922
+Helmholtz R=3.2125 cm,2.846e-09,2.847e-09,1.0001
+anti-Helmholtz R=3.2125 cm,5.927e-09,5.927e-09,1.0

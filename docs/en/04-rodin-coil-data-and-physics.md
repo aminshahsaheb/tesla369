@@ -80,12 +80,26 @@ Matching the 2024 rows to the 2013 rows by current (1.60, 1.25, 0.60 A correspon
 * **Round-4 checks** (`code/round4_checks.py`, fig10 and fig11): (a) GPT's star polygon {12/5} is reproduced, 180.039 uT/A per
   path, but it is a planar skeleton, so it neither confirms nor refutes the kronspice number 205.6 (N26); (b) current and
   frequency are perfectly confounded in 2013 Table I (N23, N24, N25); (c) a small-coil picture (0.0953 mm wire, two
-  coaxial 21-turn coils of radius 1.1 cm) reaches at most 2.36 mT/A for non-overlapping coils, while two experimental rows
-  exceed the centre bound 2.399 (N27); (d) the pre-registered gradient metric over a 5 cm cube diverges as 1/h^2 because
+  coaxial 21-turn coils of radius 1.1 cm) gives 2.348 mT/A for touching coils at the 0.11 mm pitch (2.360 at the bare-wire
+  pitch; corrected in round 5), while two experimental rows exceed the centre bound 2.399 (N27); (d) the pre-registered gradient metric over a 5 cm cube diverges as 1/h^2 because
   the cube contains wire (N31, fig11); (e) per metre of wire the smooth T(5,12) gives 53 uT/A against 97 for plain loops of
   the same radius (N33).
 
 ![Gradient-protocol stress test](../../figures/fig11_gmax_protocol_stress.png)
+
+* **Round-5 checks** (`code/round5_checks.py`, fig12 and fig13): (a) one constant drive V between 10.983 and 11.010 V
+  reproduces all five printed currents of the 2013 Table I, which agrees with the paper's own statement (relayed by GPT) that
+  the current was calculated from the impedance; the controlled variable was therefore f, and B_exp / B_theory falls from
+  1.087 to 0.796 over the table (N34, fig13); (b) in a wire-free ball the gradient metric has its maximum on the surface
+  (maximum principle), so the round-4 lattice maxima under-read it and the "sphere converges" statement of round 4 was
+  wrong; surface values are 0.0638 (chords), 0.00434 (smooth knot), 1.26e-4 (Helmholtz), 9.66e-4 T/m per A (N35, fig12);
+  (c) equal wire (10 m of 0.5 mm copper) gives 49.54 plain turns or 5.89 knot passes, and the draft field floor M3 is already
+  failed by the smooth knot per metre of wire (N36); (d) the MLX90393 numbers of round 4 were replaced by the official rev 012
+  tables (N28).
+
+![Sphere surface maximum](../../figures/fig12_sphere_surface_maximum.png)
+
+![Current from impedance](../../figures/fig13_current_from_impedance.png)
 
 ## 4.4 Toy Biot-Savart model of a Rodin-type winding `[T]`
 

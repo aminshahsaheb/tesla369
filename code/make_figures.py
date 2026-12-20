@@ -352,11 +352,11 @@ def fig11_gmax_stress():
     for name, (col, lab) in cols.items():
         q = sph[sph.model == name].sort_values("h_mm")
         b.plot(q.h_mm, q.Gmax_T_per_m_per_A, color=col, lw=2, marker="o", ms=5)
-        b.text(0.57, q.Gmax_T_per_m_per_A.iloc[-1] * 1.25, lab, color=INK, fontsize=9, fontweight="bold", va="bottom")
+        b.text(0.57, q.Gmax_T_per_m_per_A.iloc[-1] * (1.25 if lab != "Rodin B, chords" else 0.62), lab, color=INK, fontsize=9, fontweight="bold", va="bottom")
     b.set_xscale("log"); b.set_yscale("log"); b.set_xlim(3.0, 0.2)
     b.set_xticks([2.5, 1.25, 0.625]); b.set_xticklabels(["2.5", "1.25", "0.625"]); b.minorticks_off()
     b.set_xlabel("grid and difference step h (mm)"); b.set_ylabel("G_max in a 1 cm sphere (T/m per A)")
-    b.set_title("(b) Wire-free sphere: converges")
+    b.set_title("(b) Wire-free sphere: bounded, not 1 %-converged", fontsize=11.5)
     fig.suptitle("Why the pre-registered cube metric cannot be frozen as written", x=0.01, ha="left",
                  fontsize=12, fontweight="bold", y=1.03)
     fig.tight_layout()
@@ -404,6 +404,94 @@ def fig09_rounding_offset():
     fig.savefig(FIG / "fig09_rounding_and_offset.png", **SAVE); plt.close(fig)
 
 
+def fig12_sphere_surface():
+    """Round 5: the maximum of |grad B|_F in a wire-free ball sits on its surface; lattice maxima under-read it."""
+    d = pd.read_csv(DATA / "round5_sphere_convergence.csv")
+    surf = d[d.what.str.startswith("surface")]
+    grid = d[d.what.str.startswith("grid")]
+    fig, ax = plt.subplots(1, 2, figsize=(11.6, 4.4))
+    a = ax[0]
+    spec = [("Rodin B: chord star {12/5}, 1 path", ORANGE, "Rodin B, chords", ""),
+            ("Rodin A: smooth T(5,12), 1 path", YELLOW, "Rodin A, smooth knot", 2400),
+            ("Helmholtz R=3.2125 cm", BLUE, "Helmholtz", ""),
+            ("anti-Helmholtz R=3.2125 cm", AQUA, "anti-Helmholtz", "")]
+    ends = {}
+    for name, col, lab, nseg in spec:
+        g = grid[grid.model == name]
+        g = (g[g.nseg.isna()] if nseg == "" else g[g.nseg == nseg]).sort_values("h_mm", ascending=False)
+        s = surf[surf.model == name]
+        s_ref = s[s.nseg == 4800].M1.iloc[0] if nseg != "" else s.M1.iloc[0]
+        r = 100 * g.M1.values / s_ref
+        a.plot(g.h_mm, r, color=col, lw=2, marker="o", ms=5)
+        ends[lab] = (g.h_mm.iloc[-1], r[-1], col)
+    a.axhline(100, color=AXIS, lw=1.4, ls=":")
+    a.set_xscale("log"); a.set_xlim(1.5, 0.12)
+    a.set_xticks([1.25, 0.625, 0.3125, 0.15625]); a.set_xticklabels(["1.25", "0.625", "0.31", "0.16"]); a.minorticks_off()
+    a.set_ylim(80, 103)
+    a.set_xlabel("lattice step h (mm)"); a.set_ylabel("lattice maximum / surface maximum (%)")
+    a.set_title("(a) Lattice maximum against surface maximum")
+    a.text(0.62, 102.2, "dotted: surface maximum = 100 %", fontsize=8.8, color=INK2, ha="center")
+    for lab, (x, y, col) in ends.items():
+        dy = {"Rodin B, chords": -1.9, "Helmholtz": 0.7, "anti-Helmholtz": -0.9, "Rodin A, smooth knot": -1.6}[lab]
+        a.text(0.145, y + dy, lab, color=INK, fontsize=9, fontweight="bold", va="center")
+    b = ax[1]
+    sa = surf[surf.model.str.startswith("Rodin A")].sort_values("nseg")
+    ga = grid[(grid.model.str.startswith("Rodin A")) & (grid.h_mm == 0.625)].sort_values("nseg")
+    sref = sa.M1.iloc[-1]; gref = ga.M1.iloc[-1]
+    b.plot(sa.nseg.astype(float), 100 * (sa.M1.values / sref - 1), color=YELLOW, lw=2, marker="o", ms=6)
+    b.plot(ga.nseg.astype(float), 100 * (ga.M1.values / gref - 1), color=ORANGE, lw=2, marker="o", ms=6)
+    b.axhline(0, color=AXIS, lw=1.2, ls=":")
+    b.axhline(-1, color=AXIS, lw=1.0, ls="--"); b.text(5200, -0.93, "1 %", fontsize=8.8, color=INK2, ha="right", va="bottom")
+    b.set_xscale("log"); b.set_xticks([600, 1200, 2400, 4800]); b.set_xticklabels(["600", "1200", "2400", "4800"]); b.minorticks_off()
+    b.set_xlim(480, 5600)
+    b.set_ylim(-2.2, 0.6)
+    b.set_xlabel("segments of the smooth-knot polyline"); b.set_ylabel("change from the finest run (%)")
+    b.set_title("(b) Rodin A: polyline length is a small effect")
+    from matplotlib.lines import Line2D
+    b.legend(handles=[Line2D([], [], color=YELLOW, lw=2, marker="o", label="surface maximum (refined, stencil 0.02 mm)"),
+                      Line2D([], [], color=ORANGE, lw=2, marker="o", label="lattice maximum, h = 0.625 mm")],
+             loc="lower right", fontsize=8.8, frameon=False)
+    fig.suptitle("Maximum principle: the 1 cm sphere metric is read on its surface, not on a lattice", x=0.01, ha="left",
+                 fontsize=12, fontweight="bold", y=1.03)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig12_sphere_surface_maximum.png", **SAVE); plt.close(fig)
+
+
+def fig13_current_from_impedance():
+    """Round 5: one constant drive V reproduces every printed current of the 2013 Table I."""
+    from rsi2013_vs_rmf2024 import RSI
+    z = np.array([r[1] for r in RSI]); i = np.array([r[2] for r in RSI]); f = np.array([r[0] for r in RSI])
+    bt = np.array([r[3] for r in RSI]); be = np.array([r[4] for r in RSI])
+    fig, ax = plt.subplots(1, 2, figsize=(11.6, 4.4))
+    a = ax[0]
+    zz = np.linspace(6.3, 19.2, 100)
+    a.fill_between(zz, 10.983 / zz, 11.010 / zz, color=BLUE, alpha=0.35, lw=0)
+    a.plot(zz, 11.0 / zz, color=BLUE, lw=1.6)
+    a.errorbar(z, i, yerr=0.005, fmt="o", ms=7, color=ORANGE, mec="white", mew=1.2, capsize=4, lw=2)
+    a.set_xlabel("measured impedance |Z| (ohm)"); a.set_ylabel("printed current I (A)")
+    a.set_title("(a) I = V/|Z| with one V (10.983 to 11.010 V)")
+    a.text(7.4, 0.35, "blue: V / |Z| for the V that reproduces\nall five printed currents after rounding;\norange: printed values\n(rounding \u00b10.005 A is smaller than the markers)", fontsize=8.8, color=INK2)
+    a.set_ylim(0.3, 1.75)
+    b = ax[1]
+    ratio = be / bt
+    b.plot(f, ratio, color=YELLOW, lw=2, marker="o", ms=7, mec="white", mew=1.2)
+    b.axhline(1.0, color=AXIS, lw=1.4, ls=":")
+    for k, (fx, rx) in enumerate(zip(f, ratio)):
+        if k == 3:
+            b.text(fx - 70, rx - 0.05, f"{rx:.3f}", ha="right", fontsize=8.8, color=INK2)
+        elif k == 4:
+            b.text(fx, rx - 0.045, f"{rx:.3f}", ha="center", fontsize=8.8, color=INK2)
+        else:
+            b.text(fx, rx + 0.025, f"{rx:.3f}", ha="center", fontsize=8.8, color=INK2)
+    b.set_xlabel("frequency (Hz)"); b.set_ylabel("B experiment / B theory")
+    b.set_ylim(0.7, 1.18)
+    b.set_title("(b) The ratio falls with f; I was never measured")
+    b.text(1000, 0.74, "if the true coil current sags below V/|Z| at high f,\nthe ratio is a current effect; if not, a frequency effect", fontsize=8.8, color=INK2, ha="center")
+    fig.suptitle("2013 Table I: the current column is a derived quantity", x=0.01, ha="left", fontsize=12, fontweight="bold", y=1.03)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig13_current_from_impedance.png", **SAVE); plt.close(fig)
+
+
 if __name__ == "__main__":
-    for fn in (fig01_mod9, fig02_base_b, fig03_power, fig04_rsi2013, fig05_rmf_vs_rsi, fig06_toy_model, fig07_budget, fig08_chain, fig09_rounding_offset, fig10_confound, fig11_gmax_stress):
+    for fn in (fig01_mod9, fig02_base_b, fig03_power, fig04_rsi2013, fig05_rmf_vs_rsi, fig06_toy_model, fig07_budget, fig08_chain, fig09_rounding_offset, fig10_confound, fig11_gmax_stress, fig12_sphere_surface, fig13_current_from_impedance):
         fn(); print("ok", fn.__name__)

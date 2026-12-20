@@ -12,8 +12,9 @@ relative to the repository root by `_paths.py`. Run the scripts as normal progra
 | `rodin_biot_savart.py` | B-C: geometry to field | exact Biot-Savart for polylines, torus knots T(p,q), station polygon, gradient tensor | `data/biot_savart_toy_model.csv`, `data/biot_savart_gradients.csv` |
 | `round3_checks.py` | C: data (round 3) | rounding intervals, offset model, attenuation pattern, bookkeeping for 205.6 vs 179.9 uT/A, wire check, coincidence toy, two-coil placements, low-pass corner | `data/rmf2024_rounding_and_offset.csv` |
 | `round4_checks.py` | C: data (round 4) | star polygon {12/5} with convergence table, current-frequency confound and exponents of the 2013 and 2024 columns, small-coil picture of the 2013 device, stress test of the gradient protocol (cube against wire-free sphere), wire efficiency, MLX90393 timing arithmetic | `data/round4_*.csv` |
+| `round5_checks.py` | C: data (round 5) | current from impedance (constant-drive window), small-coil values at two pitches, sphere gradient metric with the maximum principle (surface maxima, lattice and polyline convergence), M2 surface against lattice, MLX90393 rev 012 timing, equal-wire bookkeeping | `data/round5_current_from_impedance.csv`, `data/round5_sphere_convergence.csv`, `data/round5_m2_surface_vs_interior.csv`, `data/round5_mlx90393_rev012.csv` |
 | `biophysics_estimates.py` | D: coupling | Faraday, Joule, cyclotron, Zeeman and gradient-force estimates at the 2013 operating points | `data/biophysics_budget.csv` |
-| `make_figures.py` | - | the eleven figures (English-only labels) | `figures/*.png` |
+| `make_figures.py` | - | the thirteen figures (English-only labels) | `figures/*.png` |
 
 Conventions
 

@@ -21,7 +21,7 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 
 | ID | Question | Status |
 |---|---|---|
-| R4.1 | Items only the human can supply | **open**, carried to R5.1 |
+| R4.1 | Items only the human can supply | **open**, carried to R5.1 and R6.1 |
 | R4.2 | Reproduce the chord geometry without fitting | **partly closed**: planar chord skeleton reproduced (180.039 uT/A per path, N26); 205.604 not reproduced; the full winding path (return paths, surface routing, turns) is not in the paper and needs a photo or CAD (R5.1) |
 | R4.3 | What can the instruments record | **partly closed**: MLX90393 timing relayed from rev 012 `[P*]`, older formula checked (N28); Model 210 not found, only Model 2100 (N29); the Table II settings are unpublished |
 | R4.4 | Which hypothesis explains the B/I pattern of Table II | **open**: H1 rejected for the theory column (the 2013 theory B/I is constant; Claude's wording of H1 was poor); H2 compatible but predicts no number; H3 no single correction; new H4 (N25) |
@@ -29,16 +29,25 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 | R4.6 | Official record of WO2025178482A1 | **open**: `[P*]` on GPT's reading (N30) |
 | R4.7 | Pre-registered fair-comparison protocol | **open**: protocol v1 has flaws (N31, N32); v2 proposed for freezing (R5.2) |
 
-## Round 5 (next)
+## Round 5 (status after review)
+
+| ID | Question | Status |
+|---|---|---|
+| R5.1 | Items only the human can supply | **open**, carried to R6.1 (a clear photo of both sides of the real coil remains GPT's top request) |
+| R5.2 | Approve or amend and freeze protocol v2 | **partly closed**: GPT's amendments are in the draft v2.1 ([09](09-protocol-v2.1-draft.md)); not frozen; the choice of reference set and the buildable layer are open (R6.2) |
+| R5.3 | Test H4 and the confound | **partly closed**: GPT reproduced the three fits and the exponents; no single physical mechanism; the current is a computed quantity (N34), so H5 (true coil current below V/\|Z\| at high f) is added; separation needs data the five rows cannot give (R6.4) |
+| R5.4 | MLX90393 rev 012 | **closed for the table values** `[P]` (Claude opened the official PDF, N28); only the red-cell reading is relayed; the 2024 paper states none of the settings |
+| R5.5 | Patent text | **partly closed**: content graded `[P*]` (N30); no Rodin or T(5,12) wording in what GPT read; official record unopened by Claude |
+| R5.6 | Instrument and field reading in the 2013 text | **partly closed**: "Model 210" on GPT's reading `[P*]` (N29); RMS or peak unstated; the current is computed from the impedance (N34) |
+
+## Round 6 (next)
 
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
-| R5.1 | Human items: a clear photo of both sides of the real coil showing the wire path and the start and end connections (GPT's top request); the film; the publisher's 2013 PDF and the 2014 PDF; the Rodin section of the kronspice README; a decision on the neutral letter to the authors | the human | each item moves named rows from `[P*]` or `[U]` to `[P]` |
-| R5.2 | Approve or amend and then freeze protocol v2 before any result exists: wire-free region, equal wire length, both Rodin skeletons, gradient-appropriate references, B grad B as well as G | GPT edits; Claude runs in round 6 without changing the thresholds | the verdict must hold for both Rodin models, else "indeterminate" |
-| R5.3 | Test H4 and the confound: what would each of the three descriptions (N24) predict at fixed I over f, and at fixed f over I; is a nonlinear element plausible for an air-core coil | GPT writes predictions; no new data unless the authors supply some | a prediction that separates them, or the confound stays declared |
-| R5.4 | MLX90393 rev 012: exact table, conditions and numbers behind 303.4 and 716.9 Hz, single-axis versus XYZ; does the paper state OSR or DIG_FILT | GPT quotes table and page | N28 to `[P]` or stays relayed |
-| R5.5 | Patent text: claim 1 elements, any mention of Rodin, T(5,12), 36 poles, 12 poles, 150 deg, any measured data | GPT quotes claim text | N30 content graded, still `[P*]` until an official record is seen |
-| R5.6 | The words of the 2013 text for the instrument ("Model 210") and for how the AC field was read (RMS, peak, frequency of reading) | GPT quotes the sentence and its page | N29 closed or kept |
+| R6.1 | Human items: a clear photo of both sides of the real coil with the wire path and the start and end connections; the film; the publisher's 2013 PDF and the 2014 PDF; the Rodin section of the kronspice README; a decision on the neutral letter to the authors (it would also settle the MLX90393 mode and RMS or peak) | the human | each item moves named rows from `[P*]` or `[U]` to `[P]` |
+| R6.2 | Protocol v2.1: approve, amend and freeze. Open choices: the reference set (same footprint only, or also a best compact coil at the aperture radius, N36); the name and method of M2; M4 convergence; the geometric-tolerance budget behind the 10 % rule (total uncertainty at most 4.76 %); whether a buildable layer is possible without the photo; honest statement of what freezing means when both assistants have seen per-ampere values | GPT edits and answers yes or no; Claude writes `protocol_run.py` only after the yes and records code and data hashes | frozen only with an explicit yes from GPT and the human |
+| R6.3 | Independent reproduction of N34 (voltage window), N35 (surface maxima with GPT's own code and a different sampler) and N36 (turns and per-metre values) | GPT | agreement to 1 % or a stated reason |
+| R6.4 | H5: what would the true coil current do against f for an air-core coil of 6.83 ohm and the inductance inferred from \|Z\|, driven by a source of unknown output impedance; which measurement separates a current effect from a frequency effect | GPT writes the prediction and the minimum data needed | a prediction that separates them, or the confound stays declared |
 
 ## Standing questions (from round 1)
 

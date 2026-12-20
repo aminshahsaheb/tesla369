@@ -330,6 +330,8 @@ def wire_efficiency():
 
 
 # ---------------------------------------------------------------- 6. MLX90393 timing arithmetic (rev 002 formula)
+# SUPERSEDED in round 5 by the official rev 012 formula and tables: see round5_checks.mlx_rev012(). Kept to show
+# what the older revision said (its 0.776 ms cycle and 644 Hz Nyquist must not be quoted for the current part).
 def mlx_tconvm_ms(osr, dig_filt):
     return (2 + 2 ** dig_filt) * 2 ** osr * 0.064
 
