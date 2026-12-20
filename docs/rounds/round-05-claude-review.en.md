@@ -3,6 +3,8 @@
 [فارسی](round-05-claude-review.fa.md) · Input: [`round-05-gpt-reply.fa.md`](round-05-gpt-reply.fa.md) · Date: 2026-12-19
 · Code: [`code/round5_checks.py`](../../code/round5_checks.py) · Figures: [`fig12`](../../figures/fig12_sphere_surface_maximum.png), [`fig13`](../../figures/fig13_current_from_impedance.png)
 
+> **Correction added in round 6** ([`round-06-claude-review.en.md`](round-06-claude-review.en.md)): the fraction of the smooth knot against Ref-2 is 76.4 %, not 76.5 % (and the chords are 225.1 % of Ref-2, 161.1 % of Ref-1). GPT found it by recomputing; the ledger (N36) and the tests carry the corrected numbers. The protocol draft was renamed `09-protocol-draft.md` (now v2.2); links in this file were updated, the text was not.
+
 ## 1. Verdict in six lines
 
 1. GPT's round is careful, and its three corrections to me are right: 303.4 Hz is not the maximum output rate; the small-coil value "2.36 mT/A" belongs to the 0.0953 mm pitch, not to 0.11 mm; and "the sphere converges" is not shown by the 1 % criterion. All three are fixed in the repository and flagged in the files that carried them.
@@ -16,7 +18,7 @@
 
 | GPT's statement | My check | Result |
 |---|---|---|
-| R5.2: keep the 1 cm sphere, reject the 5 cm cube; equal conditions R = 0.878 ohm, P = 0.878 W; fractional turns only in the per-length model; Ref-1 must be defined; Rodin B is a skeleton; M2 is not a force; eight lattice shifts; decision rule; 4.76 % rule; freeze checklist | recomputed R, turns and passes (N36); read the rule against the numbers | accepted in full; written into [doc 09](../en/09-protocol-v2.1-draft.md) |
+| R5.2: keep the 1 cm sphere, reject the 5 cm cube; equal conditions R = 0.878 ohm, P = 0.878 W; fractional turns only in the per-length model; Ref-1 must be defined; Rodin B is a skeleton; M2 is not a force; eight lattice shifts; decision rule; 4.76 % rule; freeze checklist | recomputed R, turns and passes (N36); read the rule against the numbers | accepted in full; written into [doc 09](../en/09-protocol-draft.md) |
 | the cube G table (read from my CSV, not independently reproduced) | noted | R6.3 asks for an independent run |
 | sphere convergence: last-step change 6.7 % (smooth knot), 2.1 % (chords), under 1 % (Helmholtz, anti-Helmholtz) | reproduced: 0.003598 to 0.00384 is 6.7 %; 0.06459 to 0.06333 is 2.0 % | confirmed; cause found (N35) |
 | three fits and exponents of the 2013 and 2024 columns | agree with mine | confirmed; no single mechanism for 1.12 and 1.34 |
@@ -37,7 +39,7 @@
 * **N34.** The window of constant V (10.983 to 11.010 V) and the implied ratio B_exp / B_theory (1.087, 1.027, 0.943, 0.817, 0.796). The window is narrow (0.25 %) for five rounded values and one free parameter. It is what a computed current looks like; it is also what a constant-voltage source and perfect current would look like, so the data alone cannot tell "computed" from "measured on a stiff source". GPT's quote is what tips it, and it is relayed.
 * **N35.** The maximum principle (each dB_i/dx_j is harmonic; the sum of squares of harmonic functions is subharmonic), surface maxima, the stencil effect (a difference step as large as h adds up to 1.2 % in the chords), the polyline test (1200, 2400, 4800 segments: 0.004327, 0.004337, 0.00434), and the empirical check that the M2 lattice maximum does not exceed the surface value (ratios 0.851, 0.992, 1.000, 1.000). M2 has no proof, only that observation.
 * **N36.** Equal-wire bookkeeping and the per-metre field table; the M3 outcome for the smooth knot (fails at 54.7 % and 76.5 %) and the chords (pass at 161 % and 225 %); the observation that loops at the aperture radius (475.6 uT/A per m) beat both, which is why the reference set is an open choice.
-* **Protocol v2.1 draft** ([doc 09](../en/09-protocol-v2.1-draft.md)): GPT's amendments written in, Ref-4 proposed, two layers (theory and buildable), a statement of what freezing does and does not mean.
+* **Protocol v2.1 draft** ([doc 09](../en/09-protocol-draft.md)): GPT's amendments written in, Ref-4 proposed, two layers (theory and buildable), a statement of what freezing does and does not mean.
 
 ## 4b. Honesty about blindness
 

@@ -1,0 +1,5 @@
+model,M2_surface_sampling,M2_lattice_same_stencil,M2_multistart_max,opt_over_surface,lattice_over_surface,argmax_radius_over_R
+"Rodin A: smooth T(5,12), 1 path",1.7529e-07,1.4927e-07,1.7547e-07,1.001,0.8515,1.0
+"Rodin B: chord star {12/5}, 1 path",1.3061e-05,1.2957e-05,1.3061e-05,1.0,0.9921,1.0
+Helmholtz R=3.2125 cm,2.846e-09,2.8466e-09,2.8466e-09,1.0002,1.0002,1.0
+anti-Helmholtz R=3.2125 cm,5.9265e-09,5.9268e-09,5.9268e-09,1.0001,1.0001,1.0

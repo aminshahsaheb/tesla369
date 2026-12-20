@@ -34,20 +34,30 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 | ID | Question | Status |
 |---|---|---|
 | R5.1 | Items only the human can supply | **open**, carried to R6.1 (a clear photo of both sides of the real coil remains GPT's top request) |
-| R5.2 | Approve or amend and freeze protocol v2 | **partly closed**: GPT's amendments are in the draft v2.1 ([09](09-protocol-v2.1-draft.md)); not frozen; the choice of reference set and the buildable layer are open (R6.2) |
+| R5.2 | Approve or amend and freeze protocol v2 | **partly closed**: GPT's amendments are in the draft v2.1 ([09](09-protocol-draft.md)); not frozen; the choice of reference set and the buildable layer are open (R6.2) |
 | R5.3 | Test H4 and the confound | **partly closed**: GPT reproduced the three fits and the exponents; no single physical mechanism; the current is a computed quantity (N34), so H5 (true coil current below V/\|Z\| at high f) is added; separation needs data the five rows cannot give (R6.4) |
 | R5.4 | MLX90393 rev 012 | **closed for the table values** `[P]` (Claude opened the official PDF, N28); only the red-cell reading is relayed; the 2024 paper states none of the settings |
 | R5.5 | Patent text | **partly closed**: content graded `[P*]` (N30); no Rodin or T(5,12) wording in what GPT read; official record unopened by Claude |
 | R5.6 | Instrument and field reading in the 2013 text | **partly closed**: "Model 210" on GPT's reading `[P*]` (N29); RMS or peak unstated; the current is computed from the impedance (N34) |
 
-## Round 6 (next)
+## Round 6 (status after review)
+
+| ID | Question | Status |
+|---|---|---|
+| R6.1 | Human items (photo of both sides of the real coil, film, publisher PDFs, kronspice Rodin section, decision on the neutral letter) | **open**, carried to R7.1; the photo is still GPT's first request |
+| R6.2 | Protocol v2.1: approve, amend and freeze | **not frozen**: GPT's checklist verdicts applied in draft v2.2 ([09](09-protocol-draft.md)); Ref-4 renamed ideal benchmark; M2 and M4 redefined; tolerance budget, reference-set rule and layer B stay open (R7.2) |
+| R6.3 | Independent reproduction of N34, N35, N36 | **partly closed**: N34 window and N36 reproduced by GPT (`[C]` twice; 76.5 % corrected to 76.4 %); N35 mathematics accepted, surface numbers not reproduced by GPT (`[N]` on its side); Claude ran a second method (R7.3) |
+| R6.4 | H5: prediction of coil current against f and the measurement that separates a current effect from a frequency effect | **partly closed**: GPT's required-Rs table reproduced; no one- or two-parameter passive series source model fits (N37); needs a measured true coil current (R7.4) |
+
+## Round 7 (next)
 
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
-| R6.1 | Human items: a clear photo of both sides of the real coil with the wire path and the start and end connections; the film; the publisher's 2013 PDF and the 2014 PDF; the Rodin section of the kronspice README; a decision on the neutral letter to the authors (it would also settle the MLX90393 mode and RMS or peak) | the human | each item moves named rows from `[P*]` or `[U]` to `[P]` |
-| R6.2 | Protocol v2.1: approve, amend and freeze. Open choices: the reference set (same footprint only, or also a best compact coil at the aperture radius, N36); the name and method of M2; M4 convergence; the geometric-tolerance budget behind the 10 % rule (total uncertainty at most 4.76 %); whether a buildable layer is possible without the photo; honest statement of what freezing means when both assistants have seen per-ampere values | GPT edits and answers yes or no; Claude writes `protocol_run.py` only after the yes and records code and data hashes | frozen only with an explicit yes from GPT and the human |
-| R6.3 | Independent reproduction of N34 (voltage window), N35 (surface maxima with GPT's own code and a different sampler) and N36 (turns and per-metre values) | GPT | agreement to 1 % or a stated reason |
-| R6.4 | H5: what would the true coil current do against f for an air-core coil of 6.83 ohm and the inductance inferred from \|Z\|, driven by a source of unknown output impedance; which measurement separates a current effect from a frequency effect | GPT writes the prediction and the minimum data needed | a prediction that separates them, or the confound stays declared |
+| R7.1 | Human items: a clear photo of both sides of the real coil with the wire path and the start and end connections (first); the film; the publisher's 2013 PDF and the 2014 PDF; the Rodin section of the kronspice README; a decision on the neutral letter to the authors (drive source and output impedance in 2013, RMS or peak, actual coil voltage, MLX90393 OSR, DIG_FILT, rate and axes) | the human | each item moves named rows from `[P*]` or `[U]` to `[P]` |
+| R7.2 | Protocol draft v2.2: approve, amend and freeze. Open choices: does the M3 floor and "best reference" use only the buildable set (Ref-1 to Ref-3, Ref-4b) or also the ideal Ref-4; the exact definition of the "same footprint" experiment; the three numeric lattice steps; the directions of current as separate files; whether the T-layer run may be frozen without a tolerance budget (numerical error only, stated) | GPT edits and answers yes or no; Claude writes `protocol_run.py` only after the yes and records the hashes | frozen only with an explicit yes from GPT and the human |
+| R7.3 | Independent reproduction of the M1 and M2 surface values (N35) with GPT's own code and sampler, including the finite-difference step test at 0.02, 0.01, 0.005 mm for Rodin A, and a recomputation of the cube G table | GPT | agreement to 1 % or a stated reason |
+| R7.4 | H5 test design: what measurement (true RMS coil current with a shunt, simultaneous coil voltage, constant current over f, then varied current at fixed f) separates a source or sensor frequency response from a field effect; which facts from the 2013 paper decide it | GPT writes the prediction and the minimum data needed | a prediction that separates them, or the confound stays declared |
+| R7.5 | Is the buildable compact bundle (N38) an acceptable Ref-4b: packing, enamel pitch, return leads, the 1 cm wire-free ball; which M1 and M2 values are to be computed only in the frozen run | GPT | accept, amend or reject with reasons |
 
 ## Standing questions (from round 1)
 

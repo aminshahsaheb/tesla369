@@ -492,6 +492,49 @@ def fig13_current_from_impedance():
     fig.savefig(FIG / "fig13_current_from_impedance.png", **SAVE); plt.close(fig)
 
 
+def fig14_references_and_h5():
+    """Round 6: centre field per metre of wire for every reference, and why a simple source impedance does not fit H5."""
+    import csv as _csv
+    from rsi2013_vs_rmf2024 import RSI, R_SERIES
+    from round6_checks import n36_percentages, bundle_best
+    p = n36_percentages(); best, _ = bundle_best()
+    items = [("Rodin A, smooth knot", p["knot"], YELLOW), ("Rodin B, chord star", p["star"], ORANGE),
+             ("Ref-2, Helmholtz pair", p["ref2"], BLUE), ("Ref-1, plain loops r = 3.2125 cm", p["ref1"], BLUE),
+             ("Ref-4b, compact bundle (buildable)", best["uT_per_A_per_m"], AQUA), ("Ref-4, ideal loops r = 1.45 cm", p["ref4"], AXIS)]
+    items.sort(key=lambda x: x[1])
+    fig, ax = plt.subplots(1, 2, figsize=(11.6, 4.6), gridspec_kw=dict(width_ratios=[1.15, 1]))
+    a = ax[0]
+    for k, (lab, v, col) in enumerate(items):
+        a.barh(k, v, color=col, height=0.62)
+        a.text(v + 6, k, f"{v:.0f}", va="center", fontsize=9.5, color=INK, fontweight="bold")
+    a.set_yticks(range(len(items))); a.set_yticklabels([i[0] for i in items], fontsize=9.5)
+    a.axvline(0.9 * p["ref1"], color=AXIS, lw=1.2, ls="--")
+    a.text(0.9 * p["ref1"] + 5, len(items) - 0.42, "90 % of Ref-1", fontsize=8.8, color=INK2, va="bottom")
+    a.set_ylim(-0.6, len(items) - 0.2)
+    a.set_xlim(0, 560); a.set_xlabel("centre field per metre of wire (uT/A per m)")
+    a.set_title("(a) Same 10 m of wire: centre field per metre")
+    b = ax[1]
+    f = np.array([r[0] for r in RSI], float); Z = np.array([r[1] for r in RSI]); q = np.array([r[4] / r[3] for r in RSI])
+    X = np.sqrt(Z ** 2 - R_SERIES ** 2)
+    rows = list(_csv.DictReader(open(DATA / "round6_h5_source_fits.csv")))
+    fit = {r["model"]: [float(x) for x in r["params"].split()] for r in rows}
+    ff = np.linspace(100, 2500, 200)
+    Zf = np.sqrt(R_SERIES ** 2 + (np.interp(ff, f, X)) ** 2)
+    k, rs = fit["k, constant Rs"]; k2, ls = fit["k, constant Ls (mH)"]
+    Xf = np.interp(ff, f, X)
+    b.plot(ff, k * Zf / np.sqrt((R_SERIES + rs) ** 2 + Xf ** 2), color=BLUE, lw=3.2, ls=":", label="constant series Rs (the fit gives Rs < 0)")
+    b.plot(ff, k2 * Zf / np.sqrt(R_SERIES ** 2 + (Xf + 2 * np.pi * ff * ls * 1e-3) ** 2), color=AQUA, lw=1.8, ls="--", label="constant series Ls (fit 0.39 mH)")
+    b.plot(f, q, color=YELLOW, lw=0, marker="o", ms=8, mec="white", mew=1.2)
+    b.set_xlabel("frequency (Hz)"); b.set_ylabel("B experiment / B theory"); b.set_ylim(0.7, 1.18)
+    b.set_title("(b) Best fits of two simple source models")
+    b.legend(loc="upper right", fontsize=8.8, frameon=False)
+    b.text(120, 0.735, "dots: printed 2013 ratios; each fit misses them by\n34 rounding half-widths at worst", color=INK2, fontsize=8.8, va="center")
+    fig.suptitle("Round 6: a buildable compact coil beats both Rodin windings per metre; simple source impedance does not rescue H5",
+                 x=0.01, ha="left", fontsize=11.5, fontweight="bold", y=1.03)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig14_references_and_h5.png", **SAVE); plt.close(fig)
+
+
 if __name__ == "__main__":
-    for fn in (fig01_mod9, fig02_base_b, fig03_power, fig04_rsi2013, fig05_rmf_vs_rsi, fig06_toy_model, fig07_budget, fig08_chain, fig09_rounding_offset, fig10_confound, fig11_gmax_stress, fig12_sphere_surface, fig13_current_from_impedance):
+    for fn in (fig01_mod9, fig02_base_b, fig03_power, fig04_rsi2013, fig05_rmf_vs_rsi, fig06_toy_model, fig07_budget, fig08_chain, fig09_rounding_offset, fig10_confound, fig11_gmax_stress, fig12_sphere_surface, fig13_current_from_impedance, fig14_references_and_h5):
         fn(); print("ok", fn.__name__)

@@ -1,0 +1,5 @@
+model,params,rms_residual,max_abs_residual,residual_over_rounding_halfwidth
+k only (no source impedance),0.9339,0.1139,0.153,111.43
+"k, constant Rs",0.824 -1.794,0.0477,0.0585,34.28
+"k, constant Ls (mH)",1.118 0.3922,0.0478,0.0586,34.36
+"k, constant Rs, constant Ls",0.01485 -6.744 -1.079,0.027,0.0498,21.55

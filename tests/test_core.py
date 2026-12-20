@@ -23,6 +23,7 @@ from rsi2013_vs_rmf2024 import R_MEAN, R_SERIES, RMF, RSI, N_TURNS  # noqa: E402
 import round3_checks as r3  # noqa: E402
 import round4_checks as r4  # noqa: E402
 import round5_checks as r5  # noqa: E402
+import round6_checks as r6  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -372,6 +373,68 @@ class TestRound5(unittest.TestCase):
         self.assertAlmostEqual(m["nyquist_default_Hz"], 246.5)
         self.assertAlmostEqual(m["nyquist_hallconf0_Hz"], 358.45)
         self.assertGreater(m["raw_single_axis_rate_Hz"], 3800)
+
+
+class TestRound6(unittest.TestCase):
+    def test_exact_voltage_window(self):
+        w = r6.v_window_exact()
+        self.assertAlmostEqual(w["V_lo"], 10.98285, places=5)
+        self.assertAlmostEqual(w["V_hi"], 11.0103, places=5)
+        self.assertEqual(w["n_millivolt_steps"], 28)
+
+    def test_equal_wire_percentages(self):
+        p = r6.n36_percentages()
+        self.assertAlmostEqual(p["knot_over_ref1"], 54.70, places=1)
+        self.assertAlmostEqual(p["knot_over_ref2"], 76.44, places=1)          # 76.4, not 76.5
+        self.assertAlmostEqual(p["star_over_ref1"], 161.1, places=1)
+        self.assertAlmostEqual(p["star_over_ref2"], 225.1, places=1)
+        self.assertAlmostEqual(p["knot_over_ref4"], 11.14, places=1)
+        self.assertAlmostEqual(p["star_over_ref4"], 32.82, places=1)
+
+    def test_m1_does_not_depend_on_stencil_or_order(self):
+        f = r6.models()["Helmholtz R=3.2125 cm"]
+        v = [r6.surface_max_independent(f, h, order=o, n_log2=11, n_refine=3) for o, h in ((2, 2e-5), (2, 5e-6), (4, 2e-5))]
+        self.assertLess((max(v) - min(v)) / min(v), 0.005)
+        self.assertAlmostEqual(v[0], 1.258e-4, delta=0.01e-4)
+
+    def test_m2_search_finds_the_surface_for_chords(self):
+        f = r6.models()["Rodin B: chord star {12/5}, 1 path"]
+        best, rel_r = r6.m2_search(f, n_surface_start=4, n_ball_start=4)
+        surf = float(r6.m2_values(r6.fib_sphere(4000, r6.R_BALL), f, 2e-5).max())
+        self.assertAlmostEqual(rel_r, 1.0, places=2)
+        self.assertGreaterEqual(best, 0.999 * surf)
+
+    def test_m4_two_quadratures_agree(self):
+        f = r6.models()["Rodin B: chord star {12/5}, 1 path"]
+        g = r6.mean_abs_b_gauss(f, 12)
+        q = r6.mean_abs_b_sobol(f, 14)
+        self.assertLess(abs(g - q) / g, 0.005)
+        self.assertAlmostEqual(g, 1.8241e-4, delta=0.002e-4)
+
+    def test_h5_required_resistance_reproduces_gpt_table(self):
+        rows = [r for r in r6.h5_tables() if r["assumption"].startswith("k = 1")]
+        self.assertEqual([round(r["Rs_needed_ohm"], 3) for r in rows], [-0.551, -0.299, 1.287, 7.76, 8.873])
+
+    def test_no_simple_passive_source_model_fits_the_ratio(self):
+        fits = {r["model"]: r for r in r6.h5_fits()}
+        self.assertGreater(fits["k, constant Ls (mH)"]["residual_over_rounding_halfwidth"], 10)
+        self.assertGreater(fits["k, constant Rs"]["residual_over_rounding_halfwidth"], 10)
+        self.assertIn("-", fits["k, constant Rs"]["params"].split()[1])        # the fitted Rs is negative: unphysical
+
+    def test_compact_bundle_beats_both_rodin_models_per_metre(self):
+        best, _ = r6.bundle_best()
+        self.assertGreater(best["uT_per_A_per_m"], 380)
+        self.assertLess(best["uT_per_A_per_m"], 475.6)                          # below the ideal planar benchmark
+        self.assertGreaterEqual(best["half_height_mm"] * 2, 10)
+
+    def test_reference_points_are_self_consistent(self):
+        rows = r6.reference_points(nseg=600)
+        self.assertEqual(len(rows), 16)
+        h = [r for r in rows if r["model"].startswith("Helmholtz") and r["x_cm"] == 0.5][0]
+        # Helmholtz centre field per ampere per turn is (4/5)^1.5 mu0 / R = 2.798e-5 T/A; 0.5 cm off-centre it moves by < 0.1 %
+        self.assertAlmostEqual(h["Bz_T_per_A"] / 2.798e-5, 1.0, places=2)
+        a = [r for r in rows if r["model"].startswith("anti-Helmholtz") and r["z_cm"] == 0.9][0]
+        self.assertAlmostEqual(a["gradB_F_T_per_m_per_A"] / 9.416e-4, 1.0, places=2)
 
 
 if __name__ == "__main__":

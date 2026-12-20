@@ -14,6 +14,7 @@ data:
 	$(PY) code/round3_checks.py
 	$(PY) code/round4_checks.py
 	$(PY) code/round5_checks.py
+	$(PY) code/round6_checks.py
 	$(PY) code/rodin_biot_savart.py
 	$(PY) code/biophysics_estimates.py
 

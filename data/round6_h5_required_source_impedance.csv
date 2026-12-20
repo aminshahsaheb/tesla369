@@ -1,0 +1,11 @@
+assumption,f_Hz,q,I_true_over_I_calc,Rs_needed_ohm,Ls_needed_mH,zt_below_R_note
+k = 1 (GPT),100.0,1.087,1.087,-0.551,-1.02,|Z|/r below R: no passive source impedance can do it
+k = 1 (GPT),800.0,1.027,1.027,-0.299,-0.074,
+k = 1 (GPT),1500.0,0.943,0.943,1.287,0.094,
+k = 1 (GPT),2450.0,0.817,0.817,7.76,0.283,
+k = 1 (GPT),2500.0,0.796,0.796,8.873,0.321,
+"k = q(100 Hz), calibration absorbed",100.0,1.087,1.0,0.0,0.0,
+"k = q(100 Hz), calibration absorbed",800.0,1.027,0.945,0.647,0.156,
+"k = q(100 Hz), calibration absorbed",1500.0,0.943,0.868,3.033,0.234,
+"k = q(100 Hz), calibration absorbed",2450.0,0.817,0.752,10.589,0.414,
+"k = q(100 Hz), calibration absorbed",2500.0,0.796,0.732,11.754,0.456,

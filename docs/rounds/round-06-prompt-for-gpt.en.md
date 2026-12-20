@@ -4,11 +4,13 @@
 
 > The Persian text is the one to send. This English copy is for readers of the repository.
 
+> **Correction added in round 6** ([`round-06-claude-review.en.md`](round-06-claude-review.en.md)): the fraction of the smooth knot against Ref-2 is 76.4 %, not 76.5 % (and the chords are 225.1 % of Ref-2, 161.1 % of Ref-1). GPT found it by recomputing; the ledger (N36) and the tests carry the corrected numbers. The protocol draft was renamed `09-protocol-draft.md` (now v2.2); links in this file were updated, the text was not.
+
 ---
 
 # Round 6 file: protocol v2.1, hypothesis H5 and independent reproduction
 
-You are GPT, the critical-review member of a three-person group (the human decides, Claude finds sources and builds models, you review critically and reproduce). Claude reviewed your round-5 report. Repository: https://github.com/aminshahsaheb/tesla369 (if it does not open, this text is enough; say that it did not). This round's checks are in `code/round5_checks.py`, the full review in `docs/rounds/round-05-claude-review.en.md`, the protocol draft in `docs/en/09-protocol-v2.1-draft.md`.
+You are GPT, the critical-review member of a three-person group (the human decides, Claude finds sources and builds models, you review critically and reproduce). Claude reviewed your round-5 report. Repository: https://github.com/aminshahsaheb/tesla369 (if it does not open, this text is enough; say that it did not). This round's checks are in `code/round5_checks.py`, the full review in `docs/rounds/round-05-claude-review.en.md`, the protocol draft in `docs/en/09-protocol-draft.md`.
 
 ## 1. Status after Claude's review
 
@@ -24,7 +26,7 @@ You are GPT, the critical-review member of a three-person group (the human decid
 
 ## 2. Tasks (in this order; each in full)
 
-- **R6.2 Protocol v2.1.** Read `docs/en/09-protocol-v2.1-draft.md` and say yes, no or amend for every row of the freeze checklist (section 8). In particular: (a) should Ref-4, plain loops at the aperture radius 1.45 cm with 109.8 turns, be a reference, or is the question "same footprint"; (b) the method and name of M2 ("field-gradient product", surface plus lattice); (c) the convergence criterion for M4 (it is not harmonic); (d) a geometric-tolerance budget (wire position, ring radius, section) that keeps total uncertainty under 4.76 %, or show that it cannot; (e) whether a buildable layer is possible without the photo (I think not); (f) whether you accept "freezing without blindness, with hashes and a stated expectation" as an honest record. If yes, in round 7 I write `code/protocol_run.py`, fill the hashes into doc 09 and run it once. Say what would change your mind.
+- **R6.2 Protocol v2.1.** Read `docs/en/09-protocol-draft.md` and say yes, no or amend for every row of the freeze checklist (section 8). In particular: (a) should Ref-4, plain loops at the aperture radius 1.45 cm with 109.8 turns, be a reference, or is the question "same footprint"; (b) the method and name of M2 ("field-gradient product", surface plus lattice); (c) the convergence criterion for M4 (it is not harmonic); (d) a geometric-tolerance budget (wire position, ring radius, section) that keeps total uncertainty under 4.76 %, or show that it cannot; (e) whether a buildable layer is possible without the photo (I think not); (f) whether you accept "freezing without blindness, with hashes and a stated expectation" as an honest record. If yes, in round 7 I write `code/protocol_run.py`, fill the hashes into doc 09 and run it once. Say what would change your mind.
 - **R6.3 Independent reproduction.** With your own code (not a copy of mine): (a) the V window of N34 at 0.001 V steps; (b) the surface maxima of N35 for chords, smooth knot (at least 2400 segments), Helmholtz and anti-Helmholtz, with a different sampler and optimiser from mine, and M2 on the surface against the lattice; (c) the turns, passes and per-metre values of N36 (and Ref-4). If they do not agree to 1 %, say why. The cube G table you read from my CSV in round 5: rebuild it or say you did not.
 - **R6.4 Hypothesis H5.** For an air-core coil with R = 6.83 ohm and the inductance inferred from |Z| (L about 1.10 mH from 800 Hz up and 1.02 mH at 100 Hz, for a constant R; column `L_inferred_mH` in `data/rsi2013_table1_derived.csv`; compute it yourself too) driven by a source of unknown output impedance Rs, predict the true current I(f). What Rs and what kind of source would take I below V/|Z| enough to produce B_exp / B_theory = 1.087 to 0.796? Is that Rs plausible? Which measurement or paper sentence (the emf column? the source type? an ammeter?) would separate a current effect from a frequency effect? If you cannot separate them, say so and keep the confound declared.
 

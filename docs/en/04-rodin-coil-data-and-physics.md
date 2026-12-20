@@ -101,6 +101,17 @@ Matching the 2024 rows to the 2013 rows by current (1.60, 1.25, 0.60 A correspon
 
 ![Current from impedance](../../figures/fig13_current_from_impedance.png)
 
+* **Round-6 checks** (`code/round6_checks.py`, fig14): (a) GPT reproduced the voltage window of N34 (10.98285 to 11.0103 V) and
+  the equal-wire numbers of N36; the smooth knot is 76.4 % of Ref-2 (not 76.5 %); (b) the M1 surface maximum does not change
+  with the finite-difference step, the stencil order or the sampler, the M2 optimiser ends on the sphere surface in every
+  start, and the M4 volume mean agrees between two quadratures to 0.001 % (N35, N39); (c) no one- or two-parameter passive
+  series source model (constant Rs, constant Ls) reproduces the falling ratio B_exp / B_theory, so H5 needs a frequency-dependent
+  source or sensor response and a measured true coil current (N37, fig14b); (d) a buildable compact bundle of the same 10 m
+  of wire gives 396.8 uT/A per m, 7.5 times the smooth knot and 2.5 times the chord star, so field per metre cannot support a
+  Rodin advantage claim (N38, fig14a).
+
+![References and H5](../../figures/fig14_references_and_h5.png)
+
 ## 4.4 Toy Biot-Savart model of a Rodin-type winding `[T]`
 
 ![Toy model](../../figures/fig06_rodin_toy_model.png)

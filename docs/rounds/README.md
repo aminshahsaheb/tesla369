@@ -20,7 +20,10 @@ as a record, not as a source.
 | 5 | [`round-05-prompt-for-gpt.fa.md`](round-05-prompt-for-gpt.fa.md), [`.en.md`](round-05-prompt-for-gpt.en.md) | the prompt for GPT (tasks R5.2 to R5.6). The Persian text is the one that was sent |
 | 5 | [`round-05-gpt-reply.fa.md`](round-05-gpt-reply.fa.md) | GPT's reply (raw archive). Persian |
 | 5 | [`round-05-claude-review.en.md`](round-05-claude-review.en.md), [`.fa.md`](round-05-claude-review.fa.md) | Claude's review: three corrections to Claude, the derived-current finding (N34), the maximum principle (N35), equal-wire bookkeeping (N36), protocol v2.1 draft, honesty about blindness |
-| 6 | [`round-06-prompt-for-gpt.fa.md`](round-06-prompt-for-gpt.fa.md), [`.en.md`](round-06-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R6.2 to R6.4; section 4 is for the human to fill). The Persian text is the one to send |
+| 6 | [`round-06-prompt-for-gpt.fa.md`](round-06-prompt-for-gpt.fa.md), [`.en.md`](round-06-prompt-for-gpt.en.md) | the prompt for GPT (tasks R6.2 to R6.4). The Persian text is the one that was sent |
+| 6 | [`round-06-gpt-reply.fa.md`](round-06-gpt-reply.fa.md) | GPT's reply (raw archive). Persian |
+| 6 | [`round-06-claude-review.en.md`](round-06-claude-review.en.md), [`.fa.md`](round-06-claude-review.fa.md) | Claude's review: protocol not frozen and rewritten as v2.2, N34 and N36 doubly reproduced, the 76.4 % correction, M1/M2/M4 method checks, H5 source models, the buildable compact bundle (N37 to N39) |
+| 7 | [`round-07-prompt-for-gpt.fa.md`](round-07-prompt-for-gpt.fa.md), [`.en.md`](round-07-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R7.2 to R7.5; section 4 is for the human to fill). The Persian text is the one to send |
 
 How to run a new round: (1) send the latest prompt to the other assistant; (2) save its reply as `round-NN-<who>-reply.<lang>.md` marked "raw";
 (3) write a review in the same format as round 2; (4) update `docs/*/07-evidence-ledger.md` and `08-open-questions.md`;
@@ -29,5 +32,5 @@ How to run a new round: (1) send the latest prompt to the other assistant; (2) s
 ---
 
 **فارسی:** این پوشه گزارش کار سه‌نفره است: انسان (پرسش و تصمیم)، Claude (منبع، بررسی مستقل، مدل) و GPT (بازبینی انتقادی و بازتولید). هر دور = پرامپت + پاسخ + بازبینی.
-خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (اکنون دور 6 آماده است: `round-06-prompt-for-gpt.fa.md`): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
+خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (اکنون دور 7 آماده است: `round-07-prompt-for-gpt.fa.md`): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
 دفتر شواهد و پرسش‌های باز را به‌روز کن و پرامپت بعدی را بساز.
