@@ -149,3 +149,9 @@ the thin-ring limit for five circuits is 97.8 uT/A; 102.8 uT/A per path would ne
   stated in the text, and the 2014 paper is relayed to give 6.38 ohm for a similar arrangement (N17).
 * A fair comparison (equal ampere-turns, equal wire length and resistance, same scan path) between Rodin, a plain toroid and a
   Helmholtz pair has not been published. Until it exists, "the geometry has an advantage" is untested.
+
+## 4.6 Round 7: the photograph of the real coil, and two checks
+
+* **Fig. 3b of the 2024 article (page 3) is the photograph of the real coil** (N40). It is a top view of a toroid with a dense copper winding and plastic wedges. The authors overlaid 12 numbered points in the order 1, 6, 11, 4, 9, 2, 7, 12, 5, 10, 3, 8 and a return to 1, which is the {12/5} visit order, plus thin lines and a dodecagon as a schematic. The wire itself runs over the toroid body as dense bundles, not as planar chords through the hole; the leads leave at the right near point 4. The underside, turns per sector, layers and wire gauge are not visible. This is evidence about the picture, not a path model: neither Rodin A nor Rodin B is established by it (R8.5). The article is CC BY-NC-ND 4.0, so this repository links to it ([article page](https://rmf.smf.mx/ojs/index.php/rmf/article/view/6973)) and does not copy the figure.
+* **H5 against a passive series R-L-C** (N37): the best bounded fit still leaves a worst residual of 23.9 rounding half-widths, so a simple source impedance does not explain the fall of B_exp / B_theory with frequency. The sensor response and the 2013 settings are unknown (N41).
+* **M4 depends on the polyline** (N39): Rodin A changes by 0.024 % between 1200 and 4800 knot segments, so the polyline is a convergence variable in the protocol.

@@ -1,0 +1,3 @@
+model,k,Ls_mH,Cs_uF,Rs_ohm,series_resonance_Hz,rms_residual,residual_over_rounding_halfwidth,parameters,data_points
+"k, Ls, Cs (series L and C)",1.2666,0.671,305.0,0.0,351.8,0.0295,23.85,3,5
+"k, Rs, Ls, Cs (series R, L and C)",1.2666,0.671,305.0,0.0,351.8,0.0295,23.85,4,5

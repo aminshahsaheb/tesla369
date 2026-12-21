@@ -24,6 +24,8 @@ import round3_checks as r3  # noqa: E402
 import round4_checks as r4  # noqa: E402
 import round5_checks as r5  # noqa: E402
 import round6_checks as r6  # noqa: E402
+import round7_checks as r7  # noqa: E402
+import protocol_geometry as pg  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -435,6 +437,43 @@ class TestRound6(unittest.TestCase):
         self.assertAlmostEqual(h["Bz_T_per_A"] / 2.798e-5, 1.0, places=2)
         a = [r for r in rows if r["model"].startswith("anti-Helmholtz") and r["z_cm"] == 0.9][0]
         self.assertAlmostEqual(a["gradB_F_T_per_m_per_A"] / 9.416e-4, 1.0, places=2)
+
+
+class TestRound7(unittest.TestCase):
+    def test_m4_of_the_knot_depends_on_polyline_length_at_the_hundredth_percent(self):
+        rows = r7.m4_polyline_rows(nsegs=(1200, 2400, 4800))
+        v = {r["segments"]: r["M4_gauss_T_per_A"] for r in rows}
+        self.assertAlmostEqual(v[2400], 8.99986e-5, delta=0.0002e-5)        # equals GPT's independent value
+        self.assertLess(abs(v[1200] - v[4800]) / v[4800], 0.0005)           # 0.02 %: far inside the 0.5 % criterion
+
+    def test_series_capacitor_does_not_rescue_h5(self):
+        for r in r7.h5_rlc_fits(n_starts=20):
+            self.assertGreater(r["residual_over_rounding_halfwidth"], 10)
+
+    def test_ref4b_matches_gpt_independent_values(self):
+        b, _ = r6.bundle_best()
+        e, _ = r6.bundle_best(d=0.55e-3)
+        self.assertAlmostEqual(b["uT_per_A_per_m"], 396.764, places=2)
+        self.assertAlmostEqual(e["uT_per_A_per_m"], 388.176, places=2)
+        self.assertAlmostEqual(b["turns"], 103.124, places=2)
+
+    def test_protocol_files_have_exactly_ten_metres_of_wire(self):
+        pg.write_all()
+        for name in pg.geometries():
+            self.assertAlmostEqual(pg.wire_length_from_files(name), 10.0, places=4)
+
+    def test_protocol_files_reproduce_centre_field_per_metre(self):
+        pg.write_all()
+        want = {"rodin_a": 52.97, "rodin_b": 156.1, "ref1": 96.90, "ref2": 69.33, "ref4": 475.6, "ref4b": 396.76}
+        for name, v in want.items():
+            self.assertAlmostEqual(pg.centre_field_per_metre_uT(name) / v, 1.0, places=3, msg=name)
+        self.assertAlmostEqual(pg.centre_field_per_metre_uT("ref3"), 0.0, places=6)   # opposed pair: no centre field
+
+    def test_every_file_has_a_current_sign_and_a_weight(self):
+        for name, g in pg.geometries().items():
+            for r in g["rows"]:
+                self.assertIn(r[-2], (-1, 1))
+                self.assertGreater(r[-1], 0)
 
 
 if __name__ == "__main__":

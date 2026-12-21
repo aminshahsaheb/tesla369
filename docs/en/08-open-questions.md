@@ -49,15 +49,25 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 | R6.3 | Independent reproduction of N34, N35, N36 | **partly closed**: N34 window and N36 reproduced by GPT (`[C]` twice; 76.5 % corrected to 76.4 %); N35 mathematics accepted, surface numbers not reproduced by GPT (`[N]` on its side); Claude ran a second method (R7.3) |
 | R6.4 | H5: prediction of coil current against f and the measurement that separates a current effect from a frequency effect | **partly closed**: GPT's required-Rs table reproduced; no one- or two-parameter passive series source model fits (N37); needs a measured true coil current (R7.4) |
 
-## Round 7 (next)
+## Round 7 (status after review)
+
+| ID | Question | Status |
+|---|---|---|
+| R7.1 | Human items (photo of both sides of the real coil, film, publisher PDFs, kronspice Rodin section, neutral letter) | **partly closed**: the photograph is Fig. 3b on page 3 of the 2024 article (N40, top view only; no underside, turns per sector, layers or gauge); the human cannot photograph the real coil; film, PDFs, kronspice and the letter decision stay open (R8.1) |
+| R7.2 | Protocol draft v2.2: approve, amend, freeze | **not frozen**: GPT: no to the whole of v2.2, yes to a limited T-layer equal-wire run after five items; draft v2.3 applies them ([09](09-protocol-draft.md)); R8.2 |
+| R7.3 | Independent reproduction of N35 | **mostly closed**: GPT reproduced M1, the step test and M2 multi-start with its own code (N35, `[C]` twice), plus M4 (N39); not yet done: three-step lattice, cube G table, fourth order at 0.02 mm (R8.3) |
+| R7.4 | H5 design | **partly closed**: simple source models rejected, bounded R-L-C does not fit (N37); three separating tests written; the sensor response and the 2013 settings are unknown (N41); R8.4 |
+| R7.5 | Is the compact bundle an acceptable Ref-4b | **amended**: idealised ring benchmark and candidate only; Ref-4 out of the decision rule; continuous path and leads needed (N38); R8.2 |
+
+## Round 8 (next)
 
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
-| R7.1 | Human items: a clear photo of both sides of the real coil with the wire path and the start and end connections (first); the film; the publisher's 2013 PDF and the 2014 PDF; the Rodin section of the kronspice README; a decision on the neutral letter to the authors (drive source and output impedance in 2013, RMS or peak, actual coil voltage, MLX90393 OSR, DIG_FILT, rate and axes) | the human | each item moves named rows from `[P*]` or `[U]` to `[P]` |
-| R7.2 | Protocol draft v2.2: approve, amend and freeze. Open choices: does the M3 floor and "best reference" use only the buildable set (Ref-1 to Ref-3, Ref-4b) or also the ideal Ref-4; the exact definition of the "same footprint" experiment; the three numeric lattice steps; the directions of current as separate files; whether the T-layer run may be frozen without a tolerance budget (numerical error only, stated) | GPT edits and answers yes or no; Claude writes `protocol_run.py` only after the yes and records the hashes | frozen only with an explicit yes from GPT and the human |
-| R7.3 | Independent reproduction of the M1 and M2 surface values (N35) with GPT's own code and sampler, including the finite-difference step test at 0.02, 0.01, 0.005 mm for Rodin A, and a recomputation of the cube G table | GPT | agreement to 1 % or a stated reason |
-| R7.4 | H5 test design: what measurement (true RMS coil current with a shunt, simultaneous coil voltage, constant current over f, then varied current at fixed f) separates a source or sensor frequency response from a field effect; which facts from the 2013 paper decide it | GPT writes the prediction and the minimum data needed | a prediction that separates them, or the confound stays declared |
-| R7.5 | Is the buildable compact bundle (N38) an acceptable Ref-4b: packing, enamel pitch, return leads, the 1 cm wire-free ball; which M1 and M2 values are to be computed only in the frozen run | GPT | accept, amend or reject with reasons |
+| R8.1 | Human items: the photograph is Fig. 3b (N40, p. 3 of the 2024 PDF, which the human can hand to GPT); does the human have, or can the human obtain, any view of the underside or a statement from the authors on the path; the film; the 2013 and 2014 publisher PDFs; the kronspice Rodin section; the decision on the neutral letter (drive source, RMS or peak, coil voltage, MLX90393 settings) | the human | each item moves named rows from `[P*]` or `[U]` to `[P]`; "cannot be obtained" is an acceptable answer and is recorded |
+| R8.2 | Protocol draft v2.3: yes or no to a limited T-layer equal-wire freeze. Checks: the five conditions (section 10); the format of `data/protocol/` including the added `weight` column; Ref-4b as an idealised candidate outside the decision set until it has a continuous path; the reference set of the "same envelope" experiment; the M2 rule (finest step if the last two agree within 1 %, never the maximum; 3 seeds x 24 starts within 0.5 %); the list of hashed files | GPT edits and answers yes or no; the human answers yes or no; Claude writes `code/protocol_run.py` only after both yes and records SHA-256 values | frozen only with two yes answers |
+| R8.3 | Remaining independent reproduction: the three-step lattice for M2 (1.0, 0.5, 0.25 mm, eight shifts), the cube G table, a fourth-order step that finishes, and the geometry files read back by GPT's own code | GPT | agreement to 1 % or a stated reason |
+| R8.4 | H5 design with N41: which of the three separating tests is the cheapest first, and what a sensor with an independent frequency calibration must be | GPT | a prediction that separates sensor, source and coil, or the confound stays declared |
+| R8.5 | Does Fig. 3b change the model choice: dense bundles over the toroid body (Rodin A as torus-surface winding) against planar chords (Rodin B)? What would a path model need (turns per sector, layers, crossing rule, lead path) to be built from the figure and text alone, and is that possible | GPT and Claude | a stated list of what the figure fixes and what it leaves open; no new model without it |
 
 ## Standing questions (from round 1)
 

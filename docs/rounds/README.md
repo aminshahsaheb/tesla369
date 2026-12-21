@@ -23,7 +23,10 @@ as a record, not as a source.
 | 6 | [`round-06-prompt-for-gpt.fa.md`](round-06-prompt-for-gpt.fa.md), [`.en.md`](round-06-prompt-for-gpt.en.md) | the prompt for GPT (tasks R6.2 to R6.4). The Persian text is the one that was sent |
 | 6 | [`round-06-gpt-reply.fa.md`](round-06-gpt-reply.fa.md) | GPT's reply (raw archive). Persian |
 | 6 | [`round-06-claude-review.en.md`](round-06-claude-review.en.md), [`.fa.md`](round-06-claude-review.fa.md) | Claude's review: protocol not frozen and rewritten as v2.2, N34 and N36 doubly reproduced, the 76.4 % correction, M1/M2/M4 method checks, H5 source models, the buildable compact bundle (N37 to N39) |
-| 7 | [`round-07-prompt-for-gpt.fa.md`](round-07-prompt-for-gpt.fa.md), [`.en.md`](round-07-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R7.2 to R7.5; section 4 is for the human to fill). The Persian text is the one to send |
+| 7 | [`round-07-prompt-for-gpt.fa.md`](round-07-prompt-for-gpt.fa.md), [`.en.md`](round-07-prompt-for-gpt.en.md) | the prompt for GPT (tasks R7.2 to R7.5). The Persian text is the one that was sent |
+| 7 | [`round-07-gpt-reply.fa.md`](round-07-gpt-reply.fa.md) | GPT's reply (raw archive). Persian |
+| 7 | [`round-07-claude-review.en.md`](round-07-claude-review.en.md), [`.fa.md`](round-07-claude-review.fa.md) | Claude's review: protocol v2.3 (limited T-layer freeze, five conditions), corrections to Claude, GPT's reproduction, the photograph (Fig. 3b), M4 polyline, R-L-C fit, `data/protocol/` |
+| 8 | [`round-08-prompt-for-gpt.fa.md`](round-08-prompt-for-gpt.fa.md), [`.en.md`](round-08-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R8.2 to R8.5; R8.1 is for the human). The Persian text is the one to send |
 
 How to run a new round: (1) send the latest prompt to the other assistant; (2) save its reply as `round-NN-<who>-reply.<lang>.md` marked "raw";
 (3) write a review in the same format as round 2; (4) update `docs/*/07-evidence-ledger.md` and `08-open-questions.md`;

@@ -1,0 +1,17 @@
+quantity,gpt_value,repo_value,difference_pct
+M1 Rodin A,0.004337335,0.0043373,0.0008
+M1 Rodin B,0.06379974,0.0638,-0.0004
+M1 Helmholtz,0.000125781,0.00012578,0.0008
+M1 anti-Helmholtz,0.000966312,0.00096631,0.0002
+M2 Rodin A (multi-start),1.75472e-07,1.7547e-07,0.0011
+M2 Rodin B (multi-start),1.30611e-05,1.3061e-05,0.0008
+M2 Helmholtz (multi-start),2.84665e-09,2.8466e-09,0.0018
+M2 anti-Helmholtz (multi-start),5.92682e-09,5.9268e-09,0.0003
+M4 Rodin A (2400 segments),8.99986e-05,8.999858e-05,0.0
+M4 Rodin B,0.000182411,0.000182411,0.0
+M4 Helmholtz,2.799e-05,2.799e-05,0.0
+M4 anti-Helmholtz,4.04129e-06,4.04129e-06,0.0
+"Ref-4b centre field per metre, 0.50 mm (uT/A per m)",396.764,396.7639641,0.0
+"Ref-4b centre field per metre, 0.55 mm (uT/A per m)",388.176,388.1761237,-0.0
+"Ref-4b turns, 0.50 mm",103.124,103.1242079,-0.0002
+"Ref-4b turns, 0.55 mm",102.548,102.5478701,0.0001
