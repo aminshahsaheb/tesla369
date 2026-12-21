@@ -1,0 +1,8 @@
+geometry,r_max_mm,z_abs_max_mm,wire_min_distance_from_centre_mm,fits_envelope
+ref1,32.125,0.0,32.125,yes
+ref2,32.125,16.062,35.917,yes
+ref3,32.125,27.821,42.497,no
+ref4,14.5,0.0,14.5,yes
+ref4b,16.5,5.25,14.502,yes
+rodin_a,49.75,17.625,14.5,yes
+rodin_b,49.75,0.0,12.876,yes

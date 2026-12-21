@@ -54,7 +54,7 @@ CITATION.cff, LICENSE, LICENSE-DOCS.md, CONTRIBUTING.md, Makefile, requirements.
 ```bash
 python3 -m pip install -r requirements.txt
 make all          # data, figures, tests
-# or: make test   # tests only (71 checks, runs in about a minute)
+# or: make test   # tests only (78 checks, runs in about a minute)
 ```
 
 ## Documents

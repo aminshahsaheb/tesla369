@@ -1,2 +1,2 @@
-ring_id,radius_m,z_m,current_sign,weight
+ring_id,radius_m,z_m,current_sign,winding_weight
 1,3.212500000e-02,0.000000000e+00,1,49.542394737

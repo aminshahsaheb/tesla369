@@ -12,7 +12,7 @@
 | 06 | [Psychology and metaphysics](06-psychology-and-metaphysics.md) | where 3-6-9 may be useful, and what a metaphysical claim must do to count |
 | 07 | [Evidence ledger](07-evidence-ledger.md) | every claim, its grade, its status, how to reproduce it |
 | 08 | [Open questions](08-open-questions.md) | what to do next, ordered by information gained per unit cost |
-| 09 | [Protocol, draft v2.3](09-protocol-draft.md) | the fair-comparison protocol for field metrics; not frozen |
+| 09 | [Protocol, draft v2.4](09-protocol-draft.md) | the fair-comparison protocol for field metrics; not frozen |
 
 Research rounds (the working log between the human, Claude and GPT) are in [`../rounds/`](../rounds/README.md).
 

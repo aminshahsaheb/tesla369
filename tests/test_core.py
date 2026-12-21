@@ -26,6 +26,7 @@ import round5_checks as r5  # noqa: E402
 import round6_checks as r6  # noqa: E402
 import round7_checks as r7  # noqa: E402
 import protocol_geometry as pg  # noqa: E402
+import round8_checks as r8  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -474,6 +475,84 @@ class TestRound7(unittest.TestCase):
             for r in g["rows"]:
                 self.assertIn(r[-2], (-1, 1))
                 self.assertGreater(r[-1], 0)
+
+
+class TestRound8(unittest.TestCase):
+    """GPT's round-8 checklist: winding_weight definition and validation, envelope table, multi-start rule, R-L-C reproduction."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        cls.tmp = Path(tempfile.mkdtemp())
+        pg.write_all(cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls):
+        import shutil
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _copy(self, name):
+        import shutil
+        d = Path(self.tmp) / "bad"
+        shutil.rmtree(d, ignore_errors=True)
+        shutil.copytree(self.tmp, d)
+        return d
+
+    def test_every_geometry_file_validates(self):
+        for name in pg.geometries():
+            self.assertEqual(pg.validate(name, self.tmp), [], msg=name)
+
+    def test_validation_catches_bad_weight_sign_header_and_open_path(self):
+        d = self._copy("x")
+        f = d / "ref1_rings.csv"
+        f.write_text(f.read_text().replace("49.542394737", "-49.542394737"))
+        self.assertTrue(any("positive" in m for m in pg.validate("ref1", d)))
+        f.write_text(f.read_text().replace("-49.542394737", "49.542394737").replace("winding_weight", "weight"))
+        self.assertTrue(any("header" in m for m in pg.validate("ref1", d)))
+        g = d / "rodin_b_paths.csv"
+        lines = g.read_text().splitlines()
+        lines[-1] = lines[-1].replace("e-02", "e-03", 1)
+        g.write_text("\n".join(lines) + "\n")
+        self.assertTrue(any("not closed" in m for m in pg.validate("rodin_b", d)))
+        h = d / "ref3_rings.csv"
+        h.write_text(h.read_text().replace(",-1,", ",2,"))
+        self.assertTrue(any("current_sign" in m for m in pg.validate("ref3", d)))
+
+    def test_effective_length_is_recomputed_from_the_file_not_the_manifest(self):
+        d = self._copy("y")
+        f = d / "ref1_rings.csv"
+        f.write_text(f.read_text().replace("49.542394737", "99.084789474"))
+        self.assertAlmostEqual(pg.wire_length_from_files("ref1", d), 20.0, places=4)       # the manifest still says 10 m
+        self.assertTrue(any("effective length" in m for m in pg.validate("ref1", d)))
+
+    def test_manifests_record_raw_weight_and_effective_length(self):
+        import csv
+        with open(Path(self.tmp) / "manifest.csv") as fh:
+            m = {r["geometry"]: r for r in csv.DictReader(fh)}
+        self.assertAlmostEqual(float(m["rodin_a"]["raw_length_m"]), 1.698213, places=5)
+        self.assertAlmostEqual(float(m["rodin_a"]["total_winding_weight"]), 5.888541, places=5)
+        for r in m.values():
+            self.assertAlmostEqual(float(r["effective_length_m"]), 10.0, places=6)
+
+    def test_envelope_table_matches_gpt(self):
+        fit = {r["geometry"]: r for r in r8.envelope_rows(self.tmp)}
+        self.assertEqual(fit["ref3"]["fits_envelope"], "no")                    # rings at z = +-27.82 mm
+        for n in ("ref1", "ref2", "ref4", "ref4b", "rodin_a", "rodin_b"):
+            self.assertEqual(fit[n]["fits_envelope"], "yes", msg=n)
+        self.assertAlmostEqual(fit["ref2"]["z_abs_max_mm"], 16.062, places=2)
+        self.assertAlmostEqual(fit["rodin_b"]["wire_min_distance_from_centre_mm"], 12.876, places=2)
+
+    def test_gpt_independent_rlc_fit_reproduces_and_h5_ratios(self):
+        rows = r8.h5_rows()
+        for r in rows:
+            self.assertAlmostEqual(r["rlc_model_minus_data"], r["gpt_printed_residual"], delta=2e-5)
+        self.assertEqual([round(r["q_over_q100"], 3) for r in rows], [1.0, 0.945, 0.868, 0.752, 0.732])
+        self.assertEqual(rows[-1]["drop_vs_100Hz_pct"], 26.8)
+
+    def test_multistart_rule_three_seeds_agree_on_a_test_model(self):
+        r = r8.multistart_rows(models_to_run=["Helmholtz R=3.2125 cm"], n_start=4)[0]
+        self.assertLess(r["surface_spread_pct"], 0.5)
+        self.assertLess(r["interior_spread_pct"], 0.5)
 
 
 if __name__ == "__main__":

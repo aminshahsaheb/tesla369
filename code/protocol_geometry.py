@@ -1,9 +1,11 @@
 """Geometry and current-direction files of the T-layer protocol draft (doc 09, section 4).
 
 Two file kinds, both written to data/protocol/ and both in metres:
-  *_paths.csv  path_id, vertex_index, x_m, y_m, z_m, current_sign, weight     (closed polylines)
-  *_rings.csv  ring_id, radius_m, z_m, current_sign, weight                   (exact circles about the z axis)
-`weight` is the number of passes (paths) or turns (rings) of the same filament; it may be fractional in layer T only.
+  *_paths.csv  path_id, vertex_index, x_m, y_m, z_m, current_sign, winding_weight   (closed polylines)
+  *_rings.csv  ring_id, radius_m, z_m, current_sign, winding_weight                 (exact circles about the z axis)
+`winding_weight` is a dimensionless positive factor: the number of passes (paths) or turns (rings) of the same filament. The effective
+current of a unit is I_eff = I0 x current_sign x winding_weight; the weight is not a current. It may be fractional in layer T only
+and must never be read as a fractional physical turn of a real winding. Raw geometric length x winding_weight = effective wire length.
 `current_sign` +1: the current runs in the direction of increasing vertex index (paths), or counter-clockwise seen from +z (rings).
 "Ideal independent filaments; no connection or return wires" holds for every file (layer T).
 """
@@ -56,9 +58,9 @@ def geometries():
     h = R_RING / 2
     return {
         "rodin_a": dict(kind="paths", rows=[(1, i, *v, +1, LENGTH / _path_length(kn)) for i, v in enumerate(kn)],
-                        note="smooth torus knot T(5,12), R = 3.2125 cm, a = 1.7625 cm, 2400 segments, passes = 10 m / path length"),
+                        note="ideal thin-filament model: smooth torus knot T(5,12), R = 3.2125 cm, a = 1.7625 cm, 2400 segments; no claim of correspondence to the real winding"),
         "rodin_b": dict(kind="paths", rows=[(1, i, *v, +1, LENGTH / _path_length(star)) for i, v in enumerate(star)],
-                        note="planar chord star {12/5} on R = 4.975 cm; skeleton only, chords cross in the plane"),
+                        note="ideal thin-filament model: planar chord star {12/5} on R = 4.975 cm, chords with geometric intersections in the plane; no claim of buildability"),
         "ref1": dict(kind="rings", rows=[(1, R_RING, 0.0, +1, n1)], note="plain loops, r = 3.2125 cm, plane z = 0"),
         "ref2": dict(kind="rings", rows=[(1, R_RING, -h, +1, n1 / 2), (2, R_RING, +h, +1, n1 / 2)], note="Helmholtz pair, gap r, co-directed"),
         "ref3": dict(kind="rings", rows=[(1, R_RING, -R_RING * math.sqrt(3) / 2, +1, n1 / 2),
@@ -66,71 +68,152 @@ def geometries():
         "ref4": dict(kind="rings", rows=[(1, R_APERTURE, 0.0, +1, n4)],
                      note="IDEAL compact-loop benchmark: 109.76 turns in one plane, not buildable; reported beside, not in the decision rule"),
         "ref4b": dict(kind="rings", rows=[(i + 1, r, zz, s, w) for i, (r, zz, s, w) in enumerate(bundle_rings())],
-                      note="IDEALISED compact multilayer ring benchmark (candidate): 0.5 mm wire, square packing, inner radius 1.45 cm, 22 axial positions; "
-                           "rings, no helix, no leads; fractional last ring"),
+                      note="IDEALISED compact multilayer ring benchmark (sensitivity reading only): 0.5 mm wire, square packing, inner radius 1.45 cm, 22 axial positions; "
+                           "rings, no helix, no leads; the last ring is a fractional winding_weight (a mathematical approximation)"),
     }
 
 
-def write_all():
-    OUT.mkdir(exist_ok=True)
-    manifest = []
+PATH_HEAD = ["path_id", "vertex_index", "x_m", "y_m", "z_m", "current_sign", "winding_weight"]
+RING_HEAD = ["ring_id", "radius_m", "z_m", "current_sign", "winding_weight"]
+MANIFEST_HEAD = ["geometry", "file", "kind", "n_units", "raw_length_m", "total_winding_weight", "effective_length_m", "note"]
+UNITS_HEAD = ["geometry", "unit_id", "kind", "current_sign", "winding_weight", "raw_length_m", "effective_length_m"]
+
+
+def _raw_length_ring(radius):
+    return 2 * math.pi * radius
+
+
+def write_all(out=OUT):
+    """Write the geometry files, manifest.csv (per geometry) and manifest_units.csv (per path or ring)."""
+    out.mkdir(exist_ok=True)
+    manifest, units = [], []
     for name, g in geometries().items():
         if g["kind"] == "paths":
             fname = f"{name}_paths.csv"
-            head = ["path_id", "vertex_index", "x_m", "y_m", "z_m", "current_sign", "weight"]
             rows = [(r[0], r[1], f"{r[2]:.9e}", f"{r[3]:.9e}", f"{r[4]:.9e}", r[5], f"{r[6]:.9f}") for r in g["rows"]]
-            P = np.array([[r[2], r[3], r[4]] for r in g["rows"]])
-            wire = g["rows"][0][6] * _path_length(P)
-            turns = g["rows"][0][6]
+            head = PATH_HEAD
         else:
             fname = f"{name}_rings.csv"
-            head = ["ring_id", "radius_m", "z_m", "current_sign", "weight"]
             rows = [(r[0], f"{r[1]:.9e}", f"{r[2]:.9e}", r[3], f"{r[4]:.9f}") for r in g["rows"]]
-            wire = sum(r[4] * 2 * math.pi * r[1] for r in g["rows"])
-            turns = sum(r[4] for r in g["rows"])
-        with open(OUT / fname, "w", newline="") as fh:
+            head = RING_HEAD
+        with open(out / fname, "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(head)
             w.writerows(rows)
-        manifest.append(dict(geometry=name, file=fname, kind=g["kind"], wire_length_m=round(wire, 6),
-                             passes_or_turns=round(turns, 4), note=g["note"]))
-    with open(OUT / "manifest.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(manifest[0].keys()))
-        w.writeheader()
-        w.writerows(manifest)
+    # manifests are computed from the files just written, not from the generating arrays
+    for name, g in geometries().items():
+        fname = f"{name}_{g['kind']}.csv"
+        us = read_units(name, out)
+        for u in us:
+            units.append(dict(geometry=name, unit_id=u["id"], kind=g["kind"], current_sign=int(u["sign"]),
+                              winding_weight=round(u["weight"], 9), raw_length_m=round(u["raw_length"], 9),
+                              effective_length_m=round(u["weight"] * u["raw_length"], 9)))
+        manifest.append(dict(geometry=name, file=fname, kind=g["kind"], n_units=len(us),
+                             raw_length_m=round(sum(u["raw_length"] for u in us), 9),
+                             total_winding_weight=round(sum(u["weight"] for u in us), 6),
+                             effective_length_m=round(sum(u["weight"] * u["raw_length"] for u in us), 9), note=g["note"]))
+    for fname, head, rows in (("manifest.csv", MANIFEST_HEAD, manifest), ("manifest_units.csv", UNITS_HEAD, units)):
+        with open(out / fname, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=head)
+            w.writeheader()
+            w.writerows(rows)
     return manifest
 
 
-def load_field(name):
-    """Field function B(P) in T per ampere, read back from the files (not from the generating code)."""
-    paths = OUT / f"{name}_paths.csv"
-    rings = OUT / f"{name}_rings.csv"
+def read_units(name, out=OUT):
+    """Units (paths or rings) read back from the file: id, sign, winding weight, raw length, geometry arrays."""
+    paths, rings = out / f"{name}_paths.csv", out / f"{name}_rings.csv"
+    units = []
     if paths.exists():
         with open(paths) as fh:
             rows = list(csv.DictReader(fh))
-        P = np.array([[float(r["x_m"]), float(r["y_m"]), float(r["z_m"])] for r in rows])
-        s, w = float(rows[0]["current_sign"]), float(rows[0]["weight"])
-        a, b = polyline_ab(P)
-        return lambda Q: s * w * field_chunked(Q, a, b)
+        ids = []
+        for r in rows:
+            if r["path_id"] not in ids:
+                ids.append(r["path_id"])
+        for pid in ids:
+            rr = [r for r in rows if r["path_id"] == pid]
+            P = np.array([[float(r["x_m"]), float(r["y_m"]), float(r["z_m"])] for r in rr])
+            units.append(dict(id=pid, kind="paths", P=P, sign=float(rr[0]["current_sign"]), weight=float(rr[0]["winding_weight"]),
+                              raw_length=_path_length(P)))
+        return units
     with open(rings) as fh:
-        rows = list(csv.DictReader(fh))
-    spec = [(float(r["radius_m"]), float(r["z_m"]), float(r["current_sign"]), float(r["weight"])) for r in rows]
-    return lambda Q: sum(w * loop_field(Q, R, z0, s) for R, z0, s, w in spec)
+        for r in csv.DictReader(fh):
+            units.append(dict(id=r["ring_id"], kind="rings", radius=float(r["radius_m"]), z=float(r["z_m"]),
+                              sign=float(r["current_sign"]), weight=float(r["winding_weight"]),
+                              raw_length=_raw_length_ring(float(r["radius_m"]))))
+    return units
 
 
-def wire_length_from_files(name):
-    with open(OUT / "manifest.csv") as fh:
-        m = [r for r in csv.DictReader(fh) if r["geometry"] == name][0]
-    return float(m["wire_length_m"])
+def validate(name, out=OUT, length=LENGTH, tol=1e-6):
+    """Problems found in one geometry's file (empty list = valid). GPT's round-8 checklist, item 1."""
+    bad = []
+    paths, rings = out / f"{name}_paths.csv", out / f"{name}_rings.csv"
+    if not (paths.exists() or rings.exists()):
+        return [f"{name}: file missing"]
+    f = paths if paths.exists() else rings
+    with open(f) as fh:
+        reader = csv.DictReader(fh)
+        rows = list(reader)
+        head = reader.fieldnames
+    if head != (PATH_HEAD if paths.exists() else RING_HEAD):
+        bad.append(f"{name}: header {head}")
+        return bad
+    for r in rows:
+        for k, v in r.items():
+            try:
+                x = float(v)
+            except ValueError:
+                bad.append(f"{name}: non-numeric {k}={v}")
+                continue
+            if not math.isfinite(x):
+                bad.append(f"{name}: non-finite {k}")
+            if k in ("x_m", "y_m", "z_m", "radius_m") and abs(x) > 1.0:
+                bad.append(f"{name}: |{k}| > 1 m (units are metres)")
+        if float(r["current_sign"]) not in (1.0, -1.0):
+            bad.append(f"{name}: current_sign must be +1 or -1")
+        if not float(r["winding_weight"]) > 0:
+            bad.append(f"{name}: winding_weight must be positive")
+    ids = [r["path_id" if paths.exists() else "ring_id"] for r in rows]
+    if paths.exists():
+        for pid in dict.fromkeys(ids):
+            rr = [r for r in rows if r["path_id"] == pid]
+            if len({r["current_sign"] for r in rr}) != 1 or len({r["winding_weight"] for r in rr}) != 1:
+                bad.append(f"{name}: path {pid}: current_sign and winding_weight must be the same at every vertex")
+            if [int(r["vertex_index"]) for r in rr] != list(range(len(rr))):
+                bad.append(f"{name}: path {pid}: vertex_index must run 0..n-1")
+            P = np.array([[float(r["x_m"]), float(r["y_m"]), float(r["z_m"])] for r in rr])
+            if np.linalg.norm(P[-1] - P[0]) > 1e-9:
+                bad.append(f"{name}: path {pid} is not closed")
+    elif len(set(ids)) != len(ids):
+        bad.append(f"{name}: ring_id values are not distinct")
+    eff = sum(u["weight"] * u["raw_length"] for u in read_units(name, out))
+    if abs(eff - length) > tol:
+        bad.append(f"{name}: effective length {eff:.9f} m, expected {length} m")
+    return bad
 
 
-def centre_field_per_metre_uT(name):
-    B = load_field(name)(np.zeros((1, 3)))[0]
-    return float(B[2]) / wire_length_from_files(name) * 1e6
+def load_field(name, out=OUT):
+    """Field function B(P) in T per ampere, read back from the files (not from the generating code)."""
+    units = read_units(name, out)
+    if units[0]["kind"] == "paths":
+        parts = [(u["sign"] * u["weight"], *polyline_ab(u["P"])) for u in units]
+        return lambda Q: sum(c * field_chunked(Q, a, b) for c, a, b in parts)
+    return lambda Q: sum(u["weight"] * loop_field(Q, u["radius"], u["z"], u["sign"]) for u in units)
+
+
+def wire_length_from_files(name, out=OUT):
+    """Effective wire length recomputed from the geometry file itself (sum of winding_weight x raw length)."""
+    return sum(u["weight"] * u["raw_length"] for u in read_units(name, out))
+
+
+def centre_field_per_metre_uT(name, out=OUT):
+    B = load_field(name, out)(np.zeros((1, 3)))[0]
+    return float(B[2]) / wire_length_from_files(name, out) * 1e6
 
 
 if __name__ == "__main__":
     for m in write_all():
-        print(m)
+        print({k: m[k] for k in ("geometry", "n_units", "raw_length_m", "total_winding_weight", "effective_length_m")})
     for n in geometries():
-        print(n, round(centre_field_per_metre_uT(n), 3), "uT/A per m")
+        print(n, round(centre_field_per_metre_uT(n), 3), "uT/A per m", validate(n) or "valid")
