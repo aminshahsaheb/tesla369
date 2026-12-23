@@ -1,0 +1,25 @@
+model,seed,start_set,n_runs,n_success,n_not_success,set_best_M2_per_A2,best_run_success,best_run_at_boundary
+"Rodin A: smooth T(5,12), 1 path",202601,surface,24,24,0,1.755032405e-07,True,True
+"Rodin A: smooth T(5,12), 1 path",202601,interior,24,24,0,1.755032405e-07,True,True
+"Rodin A: smooth T(5,12), 1 path",202602,surface,24,24,0,1.755032405e-07,True,True
+"Rodin A: smooth T(5,12), 1 path",202602,interior,24,24,0,1.755032405e-07,True,True
+"Rodin A: smooth T(5,12), 1 path",202603,surface,24,24,0,1.755032405e-07,True,True
+"Rodin A: smooth T(5,12), 1 path",202603,interior,24,24,0,1.755032405e-07,True,True
+"Rodin B: chord star {12/5}, 1 path",202601,surface,24,24,0,1.306109328e-05,True,True
+"Rodin B: chord star {12/5}, 1 path",202601,interior,24,24,0,1.306109328e-05,True,True
+"Rodin B: chord star {12/5}, 1 path",202602,surface,24,24,0,1.306109328e-05,True,True
+"Rodin B: chord star {12/5}, 1 path",202602,interior,24,24,0,1.306109328e-05,True,True
+"Rodin B: chord star {12/5}, 1 path",202603,surface,24,24,0,1.306109328e-05,True,True
+"Rodin B: chord star {12/5}, 1 path",202603,interior,24,24,0,1.306109328e-05,True,True
+Helmholtz R=3.2125 cm,202601,surface,24,24,0,2.846648580e-09,True,True
+Helmholtz R=3.2125 cm,202601,interior,24,24,0,2.846648580e-09,True,True
+Helmholtz R=3.2125 cm,202602,surface,24,24,0,2.846648580e-09,True,True
+Helmholtz R=3.2125 cm,202602,interior,24,24,0,2.846648588e-09,True,True
+Helmholtz R=3.2125 cm,202603,surface,24,24,0,2.846648580e-09,True,True
+Helmholtz R=3.2125 cm,202603,interior,24,24,0,2.846648616e-09,True,True
+anti-Helmholtz R=3.2125 cm,202601,surface,24,24,0,5.926818473e-09,True,True
+anti-Helmholtz R=3.2125 cm,202601,interior,24,24,0,5.926818474e-09,True,True
+anti-Helmholtz R=3.2125 cm,202602,surface,24,24,0,5.926818478e-09,True,True
+anti-Helmholtz R=3.2125 cm,202602,interior,24,24,0,5.926818473e-09,True,True
+anti-Helmholtz R=3.2125 cm,202603,surface,24,24,0,5.926818473e-09,True,True
+anti-Helmholtz R=3.2125 cm,202603,interior,24,24,0,5.926818477e-09,True,True

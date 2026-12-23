@@ -27,6 +27,9 @@ import round6_checks as r6  # noqa: E402
 import round7_checks as r7  # noqa: E402
 import protocol_geometry as pg  # noqa: E402
 import round8_checks as r8  # noqa: E402
+import round9_checks as r9  # noqa: E402
+import protocol_params as pp  # noqa: E402
+from _paths import DATA  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -557,3 +560,160 @@ class TestRound8(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRound9(unittest.TestCase):
+    """GPT's round-9 findings: validation of bad content, seeds in code equal seeds in the draft, dependencies, every optimiser run recorded."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        cls.tmp = Path(tempfile.mkdtemp())
+        pg.write_all(cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls):
+        import shutil
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _copy(self):
+        import shutil
+        d = Path(self.tmp) / "bad"
+        shutil.rmtree(d, ignore_errors=True)
+        shutil.copytree(self.tmp, d)
+        return d
+
+    @staticmethod
+    def _set(d, fname, row, col, value):
+        import csv
+        f = d / fname
+        rows = list(csv.reader(open(f)))
+        rows[row][col] = value
+        csv.writer(open(f, "w", newline="")).writerows(rows)
+
+    # ---- validation (GPT: ValueError on text, negative radius passed when another weight compensated)
+    def test_non_numeric_content_is_a_reported_problem_not_an_exception(self):
+        for col, val in ((5, "abc"), (1, "x"), (1, "1.5"), (2, "nan"), (4, "inf")):
+            d = self._copy()
+            self._set(d, "rodin_b_paths.csv", 1, col, val)
+            problems = pg.validate("rodin_b", d)          # must not raise
+            self.assertTrue(problems, msg=(col, val))
+
+    def test_negative_ring_radius_is_rejected_even_when_total_length_is_compensated(self):
+        d = self._copy()
+        import csv
+        rows = list(csv.reader(open(d / "ref2_rings.csv")))
+        r, w = float(rows[1][1]), float(rows[1][4])
+        rows[1][1] = f"{-r:.9e}"
+        rows[2][4] = f"{(10.0 - w * pg._raw_length_ring(-r)) / pg._raw_length_ring(r):.9f}"
+        csv.writer(open(d / "ref2_rings.csv", "w", newline="")).writerows(rows)
+        eff = sum(u["weight"] * u["raw_length"] for u in pg.read_units("ref2", d))
+        self.assertAlmostEqual(eff, 10.0, places=6)       # the total length alone would have passed
+        self.assertTrue(any("radius must be positive" in m for m in pg.validate("ref2", d)))
+
+    def test_repeated_vertex_and_short_or_empty_files_are_rejected(self):
+        d = self._copy()
+        import csv
+        rows = list(csv.reader(open(d / "rodin_b_paths.csv")))
+        rows[2][2:5] = rows[1][2:5]
+        csv.writer(open(d / "rodin_b_paths.csv", "w", newline="")).writerows(rows)
+        self.assertTrue(any("zero-length" in m for m in pg.validate("rodin_b", d)))
+        (d / "ref1_rings.csv").write_text("ring_id,radius_m,z_m,current_sign,winding_weight\n")
+        self.assertTrue(any("no data rows" in m for m in pg.validate("ref1", d)))
+        (d / "ref3_rings.csv").write_text("ring_id,radius_m,z_m,current_sign,winding_weight\n1,3.2e-2\n")
+        self.assertTrue(pg.validate("ref3", d))
+
+    # ---- seeds and settings: the code runs what the draft says
+    def test_function_defaults_are_the_protocol_seeds(self):
+        import inspect
+        self.assertEqual(inspect.signature(r6.sobol_sphere).parameters["seed"].default, 202604)
+        self.assertEqual(inspect.signature(r6.surface_max_independent).parameters["seed"].default, 202604)
+        self.assertEqual(inspect.signature(r6.mean_abs_b_sobol).parameters["seed"].default, 202605)
+        self.assertEqual(pp.SEEDS_MULTISTART, (202601, 202602, 202603))
+        self.assertIs(r8.SEEDS, pp.SEEDS_MULTISTART)
+        self.assertEqual(r8.POWELL, pp.POWELL_M2)
+
+    def test_second_method_of_m1_passes_the_protocol_seed_to_the_sampler(self):
+        from unittest import mock
+        seen = []
+        real = r6.qmc.Sobol
+
+        def spy(*a, **k):
+            seen.append(k.get("seed"))
+            return real(*a, **k)
+
+        with mock.patch.object(r6.qmc, "Sobol", spy):
+            r6.surface_max_independent(r4.models()["Helmholtz R=3.2125 cm"], 4e-5, order=4, n_log2=4, n_refine=1)
+        self.assertEqual(seen, [202604])
+
+    def test_the_draft_documents_state_the_seeds_the_code_uses(self):
+        root = Path(__file__).resolve().parents[1]
+        for lang in ("en", "fa"):
+            text = (root / "docs" / lang / "09-protocol-draft.md").read_text()
+            for seed in (*pp.SEEDS_MULTISTART, pp.SEED_M1_SOBOL, pp.SEED_M4_SOBOL):
+                self.assertIn(str(seed), text, msg=(lang, seed))
+
+    # ---- environment: every third-party package the code imports is in requirements.txt
+    def test_requirements_list_every_imported_package(self):
+        import re
+        root = Path(__file__).resolve().parents[1]
+        req = {re.split(r"[<>=!~ ]", line.strip())[0].lower() for line in (root / "requirements.txt").read_text().splitlines()
+               if line.strip() and not line.startswith("#")}
+        used = set()
+        for f in list((root / "code").glob("*.py")) + list((root / "tests").glob("*.py")):
+            for m in re.finditer(r"^\s*(?:from|import)\s+(numpy|scipy|pandas|matplotlib)\b", f.read_text(), re.M):
+                used.add(m.group(1))
+        self.assertTrue(used <= req, msg=f"imported but not in requirements.txt: {sorted(used - req)}")
+        self.assertIn("scipy", req)
+        pinned = (root / "requirements-pinned.txt").read_text()
+        for pkg in ("numpy", "scipy", "pandas", "matplotlib"):
+            self.assertRegex(pinned, rf"(?m)^{pkg}==\d")
+
+    def test_environment_record_names_python_and_every_package(self):
+        text = "\n".join(r9.environment_lines())
+        for key in ("python ", "platform ", "numpy ", "scipy ", "pandas ", "matplotlib "):
+            self.assertIn(key, text)
+
+    # ---- the full multi-start rule (3 seeds x 24 surface + 24 interior) on the two cheap models, run records
+    def test_full_multistart_rule_on_the_helmholtz_pair_with_run_records(self):
+        mods = r4.models()
+        pick = {k: mods[k] for k in ("Helmholtz R=3.2125 cm", "anti-Helmholtz R=3.2125 cm")}
+        runs, sets, models = r9.multistart_records(mods=pick)
+        self.assertEqual(len(runs), 2 * 3 * 48)
+        self.assertEqual(len(sets), 2 * 3 * 2)
+        for m in models:
+            self.assertLessEqual(m["surface_spread_pct"], 0.5)
+            self.assertLessEqual(m["interior_spread_pct"], 0.5)
+            self.assertEqual(m["runs_not_success"], sum(not r["success"] for r in runs if r["model"] == m["model"]))
+        self.assertTrue(all(m["rule_met"] for m in models))
+
+    # ---- committed outputs of the round-9 run
+    def _csv(self, name):
+        import csv
+        with open(DATA / name) as fh:
+            return list(csv.DictReader(fh))
+
+    def test_committed_multistart_records_cover_every_run_and_meet_the_rule(self):
+        runs = self._csv("round9_multistart_runs.csv")
+        self.assertEqual(len(runs), 4 * 3 * 48)
+        summ = self._csv("round9_multistart_summary.csv")
+        self.assertEqual(len(summ), 4)
+        for m in summ:
+            self.assertEqual(m["rule_met"], "True", msg=m["model"])
+            self.assertEqual(int(m["runs_not_success"]), sum(r["success"] == "False" for r in runs if r["model"] == m["model"]))
+
+    def test_committed_lattice_never_exceeds_the_multistart_value_and_its_shift_range_shrinks(self):
+        ls = self._csv("round9_m2_lattice_summary.csv")
+        self.assertTrue(all(r["lattice_does_not_exceed"] == "True" for r in ls))
+        for name in {r["model"] for r in ls}:
+            rr = sorted((r for r in ls if r["model"] == name), key=lambda r: -float(r["h_mm"]))
+            rng = [float(r["shift_range_pct_of_max"]) for r in rr]
+            self.assertEqual(rng, sorted(rng, reverse=True), msg=name)
+        nodes = {float(r["h_mm"]): int(r["n_nodes"]) for r in ls if r["model"].startswith("Helmholtz")}
+        for h, n in ((1.0, 4000), (0.5, 34000), (0.25, 268000)):
+            self.assertLess(abs(nodes[h] - n) / n, 0.05, msg=h)
+
+    def test_committed_m1_methods_agree_and_record_the_sobol_seed(self):
+        for r in self._csv("round9_m1_spec_methods.csv"):
+            self.assertEqual(r["within_limit"], "True", msg=r["model"])
+            self.assertEqual(int(r["sobol_seed"]), 202604)

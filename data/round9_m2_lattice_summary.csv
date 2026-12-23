@@ -1,0 +1,11 @@
+model,h_mm,n_shifts,n_nodes,lattice_max_over_shifts,lattice_min_over_shifts,shift_range_pct_of_max,multistart_value,lattice_max_over_multistart_pct,lattice_does_not_exceed
+"Rodin A: smooth T(5,12), 1 path",1.0,8,4169,1.707751e-07,1.619845e-07,5.15,1.755032e-07,97.306,True
+"Rodin B: chord star {12/5}, 1 path",1.0,8,4169,1.300221e-05,1.203521e-05,7.44,1.306109e-05,99.549,True
+"Rodin B: chord star {12/5}, 1 path",0.5,8,33401,1.300221e-05,1.267280e-05,2.53,1.306109e-05,99.549,True
+"Rodin B: chord star {12/5}, 1 path",0.25,8,267761,1.301167e-05,1.286623e-05,1.12,1.306109e-05,99.622,True
+Helmholtz R=3.2125 cm,1.0,8,4169,2.846649e-09,2.154360e-09,24.32,2.846649e-09,100.0,True
+Helmholtz R=3.2125 cm,0.5,8,33401,2.846649e-09,2.485464e-09,12.69,2.846649e-09,100.0,True
+Helmholtz R=3.2125 cm,0.25,8,267761,2.846649e-09,2.662981e-09,6.45,2.846649e-09,100.0,True
+anti-Helmholtz R=3.2125 cm,1.0,8,4169,5.926818e-09,5.490886e-09,7.36,5.926818e-09,100.0,True
+anti-Helmholtz R=3.2125 cm,0.5,8,33401,5.926818e-09,5.716721e-09,3.54,5.926818e-09,100.0,True
+anti-Helmholtz R=3.2125 cm,0.25,8,267761,5.926818e-09,5.824987e-09,1.72,5.926818e-09,100.0,True

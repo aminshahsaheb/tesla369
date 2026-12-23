@@ -1,12 +1,15 @@
-# 09 Fair-comparison protocol, draft v2.4 (not frozen)
+# 09 Fair-comparison protocol, draft v2.5 (not frozen)
 
 [فارسی](../fa/09-protocol-draft.md) · [Index](00-index.md)
 
 **Status: draft. Nothing in this document has been run as a decision.** It answers ledger question Q3.2 ("is a Rodin winding
 different from plain coils made of the same wire?") for the *magnetic field* only. It says nothing about biology.
-Authors of the draft: Claude (v2, round 4), GPT's amendments (rounds 5 to 8). v2.4 applies GPT's round-8 reply: GPT said no to
-the freeze of v2.3 and listed six blockers; all six are worked in here (section 10). It becomes a protocol only after an explicit
-yes from GPT and from the human (R9.2), after which the code and data hashes in section 10 are filled in and nothing changes.
+Authors of the draft: Claude (v2, round 4), GPT's amendments (rounds 5 to 9). v2.4 applied GPT's round-8 reply (six blockers).
+v2.5 applies GPT's round-9 reply: GPT again said no to the freeze and named implementation faults (validation of bad content, seeds in
+the code that differed from the seeds written here, a dependency missing from `requirements.txt`, a test that did not run the full rule,
+no record of optimiser failures, a lattice value that depends on its shift); all are worked in here (section 10). It becomes a protocol
+only after an explicit yes from GPT and from the human (R10.2), after which the code and data hashes in section 10 are filled in and
+nothing changes.
 
 **Limited version proposed by GPT (round 7): the "T-Layer Equal-Wire Protocol".** GPT says no to freezing the whole v2.2 but
 agrees to freezing a limited theory-only run once five items are complete (section 10). The run checks a thin-filament
@@ -54,7 +57,12 @@ mathematical device only and are never read as fractional physical turns of a re
 0 to n-1; every path closed (last vertex equals the first); ring identifiers distinct; the effective wire length
 (sum of winding_weight times raw geometric length) equal to 10.000 m within 1 micrometre, **recomputed from the file itself, not
 read from the manifest**. `manifest.csv` records, per geometry, the raw geometric length, the total winding weight and the
-effective length separately; `manifest_units.csv` records the same for every path or ring.
+effective length separately; `manifest_units.csv` records the same for every path or ring. **Since round 9 `validate` never raises on bad
+content** (GPT found a `ValueError` on a text field): a field that is not a finite number (an integer for `vertex_index`), a missing
+field, a different header and a file without data rows are reported as problems, and every unit must be physical on its own: a ring needs
+a positive radius, a path a positive raw length, at least four rows (three distinct vertices and the return), no repeated vertex (a
+zero-length segment) and contiguous rows. A correct total length is not enough: GPT showed that a negative ring radius passed when
+another ring's weight compensated the length (reproduced, fixed, tested; N47).
 
 | Name | Definition | Wire used | Role |
 |---|---|---|---|
@@ -82,8 +90,10 @@ Experiment 1. It becomes a second protocol with its own pre-registration. Defini
 temperature and current; wire length may differ; connection and return paths defined or removed identically in all models. Record
 wire length, resistance, power P = I^2 R, field per ampere and field per metre of wire together. Fit of the present geometries
 (`data/round8_envelope_fit.csv`, reproduces GPT's table): Ref-1, Ref-2, Ref-4, Ref-4b, Rodin A and Rodin B fit; **Ref-3 does not** (its
-rings sit at z = +-27.82 mm). An anti-Helmholtz pair inside the envelope, for example at z = +-17.625 mm, is a different geometry and
-needs its own identifier (not defined here). The reference set and the decision rule of Experiment 2 are open (R9.2).
+rings sit at z = +-27.82 mm). GPT (round 9) proposes, for Experiment 2, a pair of loops of radius 32.125 mm at z = +-16.0625 mm with opposed currents (the
+Helmholtz spacing with opposite currents; the nearest wire is 35.9 mm from the centre, inside the envelope). It is not Ref-3 (spacing
+sqrt(3) r), needs its own identifier and geometry file (not in `data/protocol/`), and is not in the decision set of the present run. The
+reference set and the decision rule of Experiment 2 are open (R10.2).
 
 ## 5. Region and metrics
 
@@ -93,8 +103,8 @@ history, not a reproduction target.)
 
 | Metric | Definition | Method |
 |---|---|---|
-| M1 | max over the ball of the Frobenius norm of grad B | on the **sphere surface** (maximum principle, N35). **Primary method:** 20000 Fibonacci points plus local Powell refinement; second-order central differences with steps 0.02, 0.01 and 0.005 mm, all three reported. **Second method, fixed in advance (GPT, round 8):** fourth-order central differences with steps 0.04 and 0.02 mm and an independent sampler (scrambled Sobol, 2^13 points, seed 202604, the 8 best points refined by Powell). **Value taken** from each method: the finest step if its last two steps differ by at most 1 %, otherwise "not converged"; the two methods' values must agree to 0.5 %. Changing either method means a new protocol version. The interior lattice with the same stencil must not exceed the surface value by more than 0.05 % |
-| M2 | **maximum gradient of half the squared field**: max over the ball of the norm of grad(B^2/2), which equals J_B^T B (J_B the Jacobian of B); units T^2/m, per ampere squared T^2/(m A^2); not a force | no maximum principle, so a surface-only search is not enough. (a) **Lattice:** three steps 1.0, 0.5 and 0.25 mm (about 4 000, 34 000 and 268 000 nodes in the ball), all eight shifts (0 or h/3 on each axis) at every step; only nodes with r <= 1 cm are kept; surface and volume values are reported separately; the lattice value is never the maximum over steps. (b) **Sphere-surface sampling.** (c) **Multi-start optimisation:** SciPy `minimize`, method Powell, xtol 1e-6, ftol 1e-13, at most 300 iterations per start, objective minus M2, a point that leaves the ball is projected onto the surface; **3 fixed seeds, 202601, 202602 and 202603; for each seed 24 surface starts (uniform on the sphere) and 24 interior starts (uniform in the ball)**, drawn with NumPy `default_rng(seed)` as in `code/round8_checks.py::starts`; **3 surface maxima and 3 interior maxima are reported separately; in each set (max - min) / mean must be at most 0.5 %**; this lowers the chance of missing a maximum, it is not a proof of the global maximum. (d) **Finite-difference steps** 0.02, 0.01 and 0.005 mm (the optimiser is run at each). **The reported value is the finest-step value if the last two steps differ by at most 1 %, otherwise "not converged"; it is never the largest of the three** (GPT, round 7: taking the maximum biases the number upwards) |
+| M1 | max over the ball of the Frobenius norm of grad B | on the **sphere surface** (maximum principle, N35). **Primary method:** 20000 Fibonacci points plus local Powell refinement of the 8 best points (xtol 1e-7, ftol 1e-12, at most 200 iterations; `code/round9_checks.py::surface_max_fibonacci`); second-order central differences with steps 0.02, 0.01 and 0.005 mm, all three reported. **Second method, fixed in advance (GPT, round 8):** fourth-order central differences with steps 0.04 and 0.02 mm and an independent sampler (scrambled Sobol, 2^13 points, seed 202604, the 8 best points refined by Powell with the same settings; `code/round6_checks.py::surface_max_independent`, whose default seed is 202604 since round 9). **Value taken** from each method: the finest step if its last two steps differ by at most 1 %, otherwise "not converged"; the two methods' values must agree to 0.5 %. Changing either method means a new protocol version. The interior lattice with the same stencil must not exceed the surface value by more than 0.05 % |
+| M2 | **maximum gradient of half the squared field**: max over the ball of the norm of grad(B^2/2), which equals J_B^T B (J_B the Jacobian of B); units T^2/m, per ampere squared T^2/(m A^2); not a force | no maximum principle, so a surface-only search is not enough. (a) **Lattice, a diagnostic and never a decision value** (GPT, round 9): three steps 1.0, 0.5 and 0.25 mm (about 4 000, 34 000 and 268 000 nodes in the ball), all eight shifts (0 or h/3 on each axis) at every step; only nodes with r <= 1 cm are kept; "volume" is every kept node, "shell" the kept nodes with r >= 1 cm - h, reported separately. The lattice maximum depends on the shift (a boundary effect, N47: the gradient of B^2/2 grows towards the surface, so the node nearest to r = 1 cm decides), so two acceptance checks are fixed in advance: **(i) the lattice maximum over the eight shifts may not exceed the multi-start value by more than 0.5 %**, otherwise the search missed a larger value and M2 is "not converged"; **(ii) the spread over the eight shifts, (max - min)/max, is reported at every step and must not grow when the step is halved**. The M2 value of the decision comes from the multi-start optimisation (c) only. (b) **Sphere-surface sampling.** (c) **Multi-start optimisation:** SciPy `minimize`, method Powell, xtol 1e-6, ftol 1e-13, at most 300 iterations per start, objective minus M2, a point that leaves the ball is projected onto the surface; **3 fixed seeds, 202601, 202602 and 202603; for each seed 24 surface starts (uniform on the sphere) and 24 interior starts (uniform in the ball)**, drawn with NumPy `default_rng(seed)` as in `code/round8_checks.py::starts`; **3 surface maxima and 3 interior maxima are reported separately; in each set (max - min) / mean must be at most 0.5 %**; this lowers the chance of missing a maximum, it is not a proof of the global maximum. **Every optimiser run is recorded** (success flag, iterations, evaluations, start and end point; `data/round9_multistart_runs.csv`), a set whose best run did not report success is not accepted, and the number of runs without success is reported. The optimiser is run at each of the three finite-difference steps of (d) in the final run; the round-8 and round-9 method tests ran 0.02 mm only. (d) **Finite-difference steps** 0.02, 0.01 and 0.005 mm (the optimiser is run at each). **The reported value is the finest-step value if the last two steps differ by at most 1 %, otherwise "not converged"; it is never the largest of the three** (GPT, round 7: taking the maximum biases the number upwards) |
 | M3 | B at the centre | exact (elliptic integrals for loops, Biot-Savart for the rest) |
 | M4 | **volume mean of the norm of B**: (1/V) times the integral of \|B\| over the ball; not a surface mean, and the maximum principle does not apply | two independent quadratures (Gauss-Legendre in r and cos theta with uniform phi; scrambled Sobol sampling, seed 202605), the last two orders differ by less than 0.5 %, eight shifts for any lattice version; the knot polyline is itself a convergence variable (N39: 1200, 2400 and 4800 segments give 9.0016e-5, 8.9999e-5 and 8.9994e-5) |
 
@@ -110,7 +120,7 @@ four test models, reproduced by GPT (N35); M4 agrees between two quadratures and
 rule exactly as written above (3 seeds x 24 surface and 24 interior starts, step 0.02 mm, 2400-segment knot) on the four test models**
 (`data/round8_multistart_method_test.csv`, N43): the 3 surface maxima and the 3 interior maxima agree to all six digits for every model
 (spread 0.0 %; M2 per A^2, T^2/(m A^2): Rodin A 1.75503e-7, Rodin B 1.30611e-5, Helmholtz 2.84665e-9, anti-Helmholtz 5.92682e-9), so the 0.5 % criterion
-is satisfiable in practice. Rodin A differs by 0.02 % from GPT's 1.75472e-7 and from round 6 because they used 1200 segments (polyline dependence, N39).
+is satisfiable in practice. Rodin A differs by 0.02 % from GPT's 1.75472e-7 and from round 6 because they used 1200 segments (polyline dependence, N39). **Round 9** repeated it with a record of every optimiser run (576 runs, none without success; spread at most 1e-6 %), reproduced GPT's lattice table to the printed digit (the spread over the eight shifts: Helmholtz 24.32, 12.69 and 6.45 %; anti-Helmholtz 7.36, 3.54 and 1.72 %; Rodin B 7.44, 2.53 and 1.12 % at 1.0, 0.5 and 0.25 mm; Rodin A 5.15 % at 1.0 mm, the only step run for the 2400-segment knot) and ran both M1 methods exactly as written on all four models, Rodin A included: they agree to at most 0.04 % (N47, `data/round9_*.csv`).
 
 ## 6. Decision rule (GPT, round 5; set update round 7)
 
@@ -119,9 +129,9 @@ The **valid reference set** is Ref-1 to Ref-3 and, once completed, Ref-4b. Ref-4
 
 * **Advantage** only if both Rodin A and Rodin B pass all of: M1 at least 1.10 times the best gradient reference; M2 at least
   1.10 times the best reference; **M3 at least 90 % of the best M3 among the valid references** (round 6 wrote Ref-1 and Ref-2;
-  they are the same thing only while Ref-4b is outside the set); convergence; stability under geometry and shift sensitivity.
+  they are the same thing only while Ref-4b is outside the set); convergence; stability under geometry; the two lattice checks of section 5.
 * **No advantage** if both models fail the 10 % margin in M1 or in M2, or both fail M3.
-* **Inconclusive** if one model passes and the other does not, if the result changes with the lattice shift, if a metric does
+* **Inconclusive** if one model passes and the other does not, if lattice check (i) or (ii) of section 5 fails, if a metric does
   not converge, if uncertainty intervals overlap, or if the geometry is incomplete.
 * The run is reported twice: with the valid set as registered, and with Ref-4b as a sensitivity reading. Only the first carries
   the verdict.
@@ -150,7 +160,7 @@ insulation, winding section, numerical error, and thin-wire error.
 * Allowed: "T-Layer Equal-Wire Protocol, unblinded, prospectively registered".
 * Not allowed: any statement that the run confirms or refutes a buildable Rodin coil, or any biological reading.
 
-## 10. Freeze checklist (state after round 8)
+## 10. Freeze checklist (state after round 9)
 
 GPT's round-8 verdict on the T-layer freeze: **no, not yet**, because six items were open. State of each in this draft:
 
@@ -163,6 +173,19 @@ GPT's round-8 verdict on the T-layer freeze: **no, not yet**, because six items 
 | 5 | complete Same Envelope or remove it formally from the present run | removed from the present run; second protocol (section 4); fit table written (Ref-3 does not fit) |
 | 6 | complete the dependency list and the hashed files | done below; hashes are made only after every file is complete |
 
+**GPT's round-9 verdict: no, not yet.** The six round-8 items were found partly closed; the remaining faults are in the implementation. State of each in v2.5:
+
+| # | Finding (GPT, round 9; Claude reproduced each) | State in v2.5 |
+|---|---|---|
+| 1 | `validate` raised `ValueError` on a text `current_sign` or `vertex_index`; a negative ring radius passed when another weight kept the total at 10 m | done: reported as problems, never raised; every unit must be physical on its own (section 4); 3 new tests |
+| 2 | the Sobol seed of the second M1 method is 202604 in the draft, but the code used its default 7 (M4: 202605 against default 11) | done: all seeds and optimiser settings live in `code/protocol_params.py`; the function defaults are those values; a test spies on the sampler call and another reads the seeds from both draft documents |
+| 3 | `requirements.txt` lacked SciPy; no exact versions | done: SciPy added, `requirements-pinned.txt` and `data/environment.txt` (Python, platform, package versions) written by `code/round9_checks.py`; a test compares the imports with the file |
+| 4 | the multi-start test used `n_start=4` | done: a test runs the full rule (3 seeds x 24 + 24) on the Helmholtz pair; `data/round9_multistart_*.csv` holds the full rule on all four models |
+| 5 | the success of each optimiser run was not stored | done: 576 runs recorded; none without success; a set with a failed best run is not accepted (section 5) |
+| 6 | the M2 lattice maximum depends on the shift (Helmholtz 24.3 %, 12.7 %, 6.5 %) | reproduced to the printed digit; the lattice is a diagnostic with two acceptance checks written in advance (section 5); the decision value is the multi-start optimum |
+| 7 | the primary method of M1 as written (20000 Fibonacci + Powell, three steps) was not implemented anywhere (round 5 used Nelder-Mead and one step); Rodin A had a reduced second-method setting in round 6 | found by Claude while fixing item 2; done: `surface_max_fibonacci`; the table of N47 uses the written settings on all four models |
+| 8 | `code/protocol_run.py`, the hashes and the run identifier | still open on purpose: written and filled only after GPT's yes and the human's yes (R10.2) |
+
 Other GPT round-8 amendments applied: Ref-4b stays in the T-layer run only as a sensitivity reading and is no longer called a
 candidate; its fractional last ring is recorded as a mathematical approximation; Rodin A and Rodin B carry the label "ideal thin-filament model,
 no claim of correspondence to the real winding or of buildability"; the optimiser, tolerances and iteration limit are named; the M2 lattice is
@@ -173,9 +196,9 @@ order) and is written only after GPT and the human say yes. The run is not froze
 
 **Files to hash** (GPT's round-7 list plus the round-8 additions): `docs/fa/09-protocol-draft.md` and `docs/en/09-protocol-draft.md`;
 `code/_paths.py`, `code/rodin_biot_savart.py`, `code/rsi2013_vs_rmf2024.py` (imported by the round files), `code/round4_checks.py`,
-`code/round5_checks.py`, `code/round6_checks.py`, `code/round8_checks.py`, `code/protocol_geometry.py`, the final run file and every helper it imports;
+`code/round5_checks.py`, `code/round6_checks.py`, `code/round8_checks.py`, `code/round9_checks.py`, `code/protocol_params.py`, `code/protocol_geometry.py`, the final run file and every helper it imports;
 all test files, including `tests/test_core.py`; the run configuration file; the exact Python version, the exact versions of NumPy and
-SciPy and every other dependency, and `requirements.txt`; the operating system or execution environment; every input file: all files
+SciPy and every other dependency, `requirements.txt` and `requirements-pinned.txt`; `data/environment.txt` (written by the run itself); the operating system or execution environment; every input file: all files
 in `data/protocol/` and `data/round6_reference_points.csv`; the raw output file of every independent run; the full log and the failure
 report. Three identifiers stay independent: the SHA-256 of each file, the git commit, and the identifier of the computation run.
 `code: ____`, `data: ____`, `commit: ____`, `run: ____`. Hashes are made after all files are complete.

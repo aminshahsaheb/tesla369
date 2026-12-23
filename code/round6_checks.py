@@ -29,6 +29,7 @@ from _paths import DATA, MU0
 from rsi2013_vs_rmf2024 import RSI, R_SERIES
 from round4_checks import grad_frobenius, models, sphere_nodes
 from round5_checks import fib_sphere, knot_field, m2_values, reference_bookkeeping, sig, to_xyz
+from protocol_params import SEED_M1_SOBOL, SEED_M4_SOBOL, POWELL_M1
 
 R_BALL = 1.0e-2
 
@@ -66,16 +67,16 @@ def grad_frob4(P, field, h):
     return np.sqrt(np.sum(G * G, axis=(1, 2)))
 
 
-def sobol_sphere(n_log2, radius, seed=7):
+def sobol_sphere(n_log2, radius, seed=SEED_M1_SOBOL):
     u = qmc.Sobol(d=2, scramble=True, seed=seed).random_base2(n_log2)
     phi = np.arccos(1 - 2 * u[:, 0]); th = 2 * np.pi * u[:, 1]
     return radius * np.column_stack([np.cos(th) * np.sin(phi), np.sin(th) * np.sin(phi), np.cos(phi)])
 
 
-def surface_max_independent(field, h, order=2, n_log2=13, n_refine=8, radius=R_BALL):
-    """Sobol sampling of the sphere, Powell refinement, stencil h (order 2 or 4)."""
+def surface_max_independent(field, h, order=2, n_log2=13, n_refine=8, radius=R_BALL, seed=SEED_M1_SOBOL):
+    """Sobol sampling of the sphere, Powell refinement, stencil h (order 2 or 4). The seed is the protocol's (202604); round 6 used the default 7."""
     gfun = grad_frobenius if order == 2 else grad_frob4
-    P = sobol_sphere(n_log2, radius)
+    P = sobol_sphere(n_log2, radius, seed=seed)
     g = gfun(P, field, h)
     idx = np.argsort(g)[::-1][:n_refine]
     best = float(g[idx[0]])
@@ -86,7 +87,7 @@ def surface_max_independent(field, h, order=2, n_log2=13, n_refine=8, radius=R_B
     for k in idx:
         x, y, z = P[k] / radius
         res = minimize(neg, np.array([math.acos(z), math.atan2(y, x)]), method="Powell",
-                       options=dict(xtol=1e-7, ftol=1e-12, maxiter=200))
+                       options=dict(POWELL_M1))
         best = max(best, -res.fun)
     return best
 
@@ -160,7 +161,7 @@ def mean_abs_b_gauss(field, n, radius=R_BALL):
     return float(np.sum(W * np.linalg.norm(field(P), axis=1)) / (4 / 3 * np.pi * radius ** 3))
 
 
-def mean_abs_b_sobol(field, n_log2, radius=R_BALL, seed=11):
+def mean_abs_b_sobol(field, n_log2, radius=R_BALL, seed=SEED_M4_SOBOL):
     u = qmc.Sobol(d=3, scramble=True, seed=seed).random_base2(n_log2)
     r = radius * u[:, 0] ** (1 / 3); c = 1 - 2 * u[:, 1]; ph = 2 * np.pi * u[:, 2]
     s = np.sqrt(1 - c * c)

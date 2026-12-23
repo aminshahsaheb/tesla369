@@ -18,9 +18,7 @@ from round5_checks import knot_field, sig
 from round6_checks import R_BALL, m2_point, write_csv
 from rsi2013_vs_rmf2024 import RSI
 
-SEEDS = (202601, 202602, 202603)       # repeat seeds of the multi-start rule (doc 09 v2.4, section 5)
-N_START = 24                            # surface starts and interior starts, per seed
-POWELL = dict(xtol=1e-6, ftol=1e-13, maxiter=300)
+from protocol_params import N_START, POWELL_M2 as POWELL, SEEDS_MULTISTART as SEEDS   # one source for seeds and optimiser settings (round 9)
 ENVELOPE = dict(r_out=49.75e-3, z_half=17.625e-3, d_min=12.5e-3)
 
 

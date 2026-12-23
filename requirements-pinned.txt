@@ -1,0 +1,5 @@
+# Exact versions used for the committed outputs (see data/environment.txt). Python 3.13.18 on Linux x86_64.
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+matplotlib==3.11.2

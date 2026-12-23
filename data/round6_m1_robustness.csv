@@ -9,9 +9,9 @@ model,stencil_order,step_mm,M1_surface_max,sampler
 "Rodin B: chord star {12/5}, 1 path",2,0.005,0.0638,Sobol 2^13 + Powell
 "Rodin B: chord star {12/5}, 1 path",4,0.04,0.0638,Sobol 2^13 + Powell
 "Rodin B: chord star {12/5}, 1 path",4,0.02,0.0638,Sobol 2^13 + Powell
-Helmholtz R=3.2125 cm,2,0.02,0.00012578,Sobol 2^13 + Powell
-Helmholtz R=3.2125 cm,2,0.01,0.00012579,Sobol 2^13 + Powell
-Helmholtz R=3.2125 cm,2,0.005,0.00012578,Sobol 2^13 + Powell
+Helmholtz R=3.2125 cm,2,0.02,0.00012581,Sobol 2^13 + Powell
+Helmholtz R=3.2125 cm,2,0.01,0.00012578,Sobol 2^13 + Powell
+Helmholtz R=3.2125 cm,2,0.005,0.00012581,Sobol 2^13 + Powell
 Helmholtz R=3.2125 cm,4,0.04,0.00012578,Sobol 2^13 + Powell
 Helmholtz R=3.2125 cm,4,0.02,0.00012578,Sobol 2^13 + Powell
 anti-Helmholtz R=3.2125 cm,2,0.02,0.00096631,Sobol 2^13 + Powell

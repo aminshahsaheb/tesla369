@@ -10,6 +10,7 @@ and must never be read as a fractional physical turn of a real winding. Raw geom
 "Ideal independent filaments; no connection or return wires" holds for every file (layer T).
 """
 import csv
+import itertools
 import math
 
 import numpy as np
@@ -145,49 +146,95 @@ def read_units(name, out=OUT):
     return units
 
 
+def _num(v, kind=float):
+    """Parse one CSV field; None when it is not a finite number of the kind asked for."""
+    try:
+        x = kind(v)
+    except (TypeError, ValueError):
+        return None
+    return x if (kind is int or math.isfinite(x)) else None
+
+
 def validate(name, out=OUT, length=LENGTH, tol=1e-6):
-    """Problems found in one geometry's file (empty list = valid). GPT's round-8 checklist, item 1."""
+    """Problems found in one geometry's file (empty list = valid); never raises on bad content.
+
+    GPT's round-8 checklist item 1, tightened after round 9: a non-numeric field is a reported problem, not an exception, and every unit
+    (ring or path) must be physical on its own: positive radius, positive raw length, positive weight, no zero-length segment.
+    A correct total length is not enough (a negative ring radius can be compensated by another unit's weight).
+    """
     bad = []
     paths, rings = out / f"{name}_paths.csv", out / f"{name}_rings.csv"
     if not (paths.exists() or rings.exists()):
         return [f"{name}: file missing"]
-    f = paths if paths.exists() else rings
-    with open(f) as fh:
-        reader = csv.DictReader(fh)
-        rows = list(reader)
-        head = reader.fieldnames
-    if head != (PATH_HEAD if paths.exists() else RING_HEAD):
-        bad.append(f"{name}: header {head}")
-        return bad
-    for r in rows:
+    is_paths = paths.exists()
+    f = paths if is_paths else rings
+    try:
+        with open(f) as fh:
+            reader = csv.DictReader(fh)
+            rows = list(reader)
+            head = reader.fieldnames
+    except (OSError, csv.Error, UnicodeDecodeError) as e:
+        return [f"{name}: file cannot be read ({type(e).__name__})"]
+    if head != (PATH_HEAD if is_paths else RING_HEAD):
+        return [f"{name}: header {head}"]
+    if not rows:
+        return [f"{name}: no data rows"]
+    if any(None in r or any(v is None for v in r.values()) for r in rows):
+        return [f"{name}: a row has a missing or extra field"]
+    idkey = "path_id" if is_paths else "ring_id"
+    ints = ("vertex_index",) if is_paths else ()
+    for line, r in enumerate(rows, start=2):
         for k, v in r.items():
-            try:
-                x = float(v)
-            except ValueError:
-                bad.append(f"{name}: non-numeric {k}={v}")
+            if k == idkey:
+                if not v.strip():
+                    bad.append(f"{name}: line {line}: empty {k}")
                 continue
-            if not math.isfinite(x):
-                bad.append(f"{name}: non-finite {k}")
-            if k in ("x_m", "y_m", "z_m", "radius_m") and abs(x) > 1.0:
-                bad.append(f"{name}: |{k}| > 1 m (units are metres)")
+            x = _num(v, int if k in ints else float)
+            if x is None:
+                bad.append(f"{name}: line {line}: {k}={v!r} is not a finite {'integer' if k in ints else 'number'}")
+            elif k in ("x_m", "y_m", "z_m", "radius_m") and abs(x) > 1.0:
+                bad.append(f"{name}: line {line}: |{k}| > 1 m (units are metres)")
+    if bad:
+        return bad
+    for line, r in enumerate(rows, start=2):
         if float(r["current_sign"]) not in (1.0, -1.0):
-            bad.append(f"{name}: current_sign must be +1 or -1")
+            bad.append(f"{name}: line {line}: current_sign must be +1 or -1")
         if not float(r["winding_weight"]) > 0:
-            bad.append(f"{name}: winding_weight must be positive")
-    ids = [r["path_id" if paths.exists() else "ring_id"] for r in rows]
-    if paths.exists():
-        for pid in dict.fromkeys(ids):
+            bad.append(f"{name}: line {line}: winding_weight must be positive")
+        if not is_paths and not float(r["radius_m"]) > 0:
+            bad.append(f"{name}: line {line}: ring radius must be positive")
+    ids = [r[idkey] for r in rows]
+    if is_paths:
+        order = list(dict.fromkeys(ids))
+        runs = [k for k, _ in itertools.groupby(ids)]
+        if len(runs) != len(order):
+            bad.append(f"{name}: rows of one path are not contiguous")
+        for pid in order:
             rr = [r for r in rows if r["path_id"] == pid]
             if len({r["current_sign"] for r in rr}) != 1 or len({r["winding_weight"] for r in rr}) != 1:
                 bad.append(f"{name}: path {pid}: current_sign and winding_weight must be the same at every vertex")
             if [int(r["vertex_index"]) for r in rr] != list(range(len(rr))):
                 bad.append(f"{name}: path {pid}: vertex_index must run 0..n-1")
             P = np.array([[float(r["x_m"]), float(r["y_m"]), float(r["z_m"])] for r in rr])
+            if len(P) < 4:
+                bad.append(f"{name}: path {pid}: a closed path needs at least 4 rows (3 distinct vertices and the return)")
+                continue
             if np.linalg.norm(P[-1] - P[0]) > 1e-9:
                 bad.append(f"{name}: path {pid} is not closed")
+            seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+            if not np.all(seg > 0):
+                bad.append(f"{name}: path {pid}: zero-length segment (repeated vertex)")
+            if not _path_length(P) > 0:
+                bad.append(f"{name}: path {pid}: raw length must be positive")
     elif len(set(ids)) != len(ids):
         bad.append(f"{name}: ring_id values are not distinct")
-    eff = sum(u["weight"] * u["raw_length"] for u in read_units(name, out))
+    if bad:
+        return bad
+    units = read_units(name, out)
+    for u in units:
+        if not u["raw_length"] > 0 or not u["weight"] * u["raw_length"] > 0:
+            bad.append(f"{name}: unit {u['id']}: raw and effective length must each be positive")
+    eff = sum(u["weight"] * u["raw_length"] for u in units)
     if abs(eff - length) > tol:
         bad.append(f"{name}: effective length {eff:.9f} m, expected {length} m")
     return bad

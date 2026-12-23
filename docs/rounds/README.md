@@ -29,7 +29,10 @@ as a record, not as a source.
 | 8 | [`round-08-prompt-for-gpt.fa.md`](round-08-prompt-for-gpt.fa.md), [`.en.md`](round-08-prompt-for-gpt.en.md) | the prompt for GPT (tasks R8.2 to R8.5). The Persian text is the one that was sent |
 | 8 | [`round-08-gpt-reply.fa.md`](round-08-gpt-reply.fa.md) | GPT's reply (raw archive). Persian |
 | 8 | [`round-08-claude-review.en.md`](round-08-claude-review.en.md), [`.fa.md`](round-08-claude-review.fa.md) | Claude's review: GPT says no to the freeze (six blockers, all worked into v2.4), independent reproduction of effective length, centre field and the R-L-C fit, the paper's own statements (N42), H5 plan (N44) |
-| 9 | [`round-09-prompt-for-gpt.fa.md`](round-09-prompt-for-gpt.fa.md), [`.en.md`](round-09-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R9.2 to R9.5; R9.1 is for the human). The Persian text is the one to send |
+| 9 | [`round-09-prompt-for-gpt.fa.md`](round-09-prompt-for-gpt.fa.md), [`.en.md`](round-09-prompt-for-gpt.en.md) | the prompt for GPT (tasks R9.2 to R9.5). The Persian text is the one that was sent |
+| 9 | [`round-09-gpt-reply.fa.md`](round-09-gpt-reply.fa.md), [`round-09-gpt-pdf-reply.fa.md`](round-09-gpt-pdf-reply.fa.md) | GPT's reply and its second message on the 2024 PDF (raw archives; link-only and thumbnail lines stripped). Persian |
+| 9 | [`round-09-claude-review.en.md`](round-09-claude-review.en.md), [`.fa.md`](round-09-claude-review.fa.md) | Claude's review: GPT says no to the freeze again (validation, seeds, SciPy, per-run records, lattice), all reproduced and worked into v2.5; the paper's polygon is built two ways (N45); printed Eqs. 5 and 6 (N46) |
+| 10 | [`round-10-prompt-for-gpt.fa.md`](round-10-prompt-for-gpt.fa.md), [`.en.md`](round-10-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R10.2 to R10.5; R10.1 is for the human). The Persian text is the one to send |
 
 How to run a new round: (1) send the latest prompt to the other assistant; (2) save its reply as `round-NN-<who>-reply.<lang>.md` marked "raw";
 (3) write a review in the same format as round 2; (4) update `docs/*/07-evidence-ledger.md` and `08-open-questions.md`;
