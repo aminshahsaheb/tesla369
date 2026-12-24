@@ -1,4 +1,4 @@
-# 09 Fair-comparison protocol, draft v2.6 (not frozen)
+# 09 Fair-comparison protocol, draft v2.7 (not frozen)
 
 [فارسی](../fa/09-protocol-draft.md) · [Index](00-index.md)
 
@@ -13,6 +13,9 @@ nothing changes.
 v2.6 applies GPT's round-10 report: the models computed in rounds 4 to 9 did not carry `winding_weight` and left Ref-1 out; the run now
 reads the files (`code/protocol_run.py`). The weighted values were seen before any freeze, so from here on the run can give
 traceability but not pre-registration of its outcome.
+v2.7 applies GPT's round-11 report: readers of the run record now check it, `git status` is asked about every hashed file, the C kernel
+is named after its source, compiler and flags, and section 6 says which reading of "No advantage" is applied and what an uncertainty
+interval is. The wording was settled after the results were seen and changes no verdict.
 
 **Limited version proposed by GPT (round 7): the "T-Layer Equal-Wire Protocol".** GPT says no to freezing the whole v2.2 but
 agrees to freezing a limited theory-only run once five items are complete (section 10). The run checks a thin-filament
@@ -151,9 +154,17 @@ The **valid reference set** is Ref-1 to Ref-3 and, once completed, Ref-4b. Ref-4
 * A 10 % margin is meaningful only if the total relative uncertainty is at most about 4.76 %, because (1 + 0.0476) /
   (1 - 0.0476) is about 1.10. This is a bound, not a budget (section 8).
 
-**Two gaps in the wording, found when the rule was put into code (`protocol_run.decide`).** "Both models fail the 10 % margin in M1 or
-in M2" can mean *both fail M1, or both fail M2* (applied) or *each model fails one of them*; the other reading is reported beside and
-gives the same verdict on the present values. "Stability under geometry" and "uncertainty intervals" have no definition.
+**Wording found open when the rule was put into code (`protocol_run.decide`); state after round 11.** Settled after the results were
+seen; no verdict changes.
+
+* "No advantage" is read as: both models fail one **common** criterion (both M1, or both M2, or both M3). This has been applied since
+  round 10 and GPT recommends it in round 11. The other reading (each model fails M1 or M2) is still reported beside.
+* "Uncertainty intervals" (GPT's proposal, round 11): the interval from *smallest model value over largest best-reference value* to
+  *largest model value over smallest best-reference value*, over the values the run accepts (converged steps of both M1 methods, every
+  start set of M2, the polyline resolutions of Rodin A). It overlaps if it contains the threshold. It is a numerical interval, not a
+  confidence interval. None of the twelve ratios of the two readings contains its threshold (`data/round11_ratio_intervals.csv`).
+* "Stability under geometry" still has **no definition**. GPT proposes to drop it from layer T, whose geometries are fixed numbers,
+  and to report sensitivity separately (section 11). It is not dropped here: that is the human's decision (R12.1).
 
 ## 7. What is already known before the run (stated in advance, on purpose)
 
@@ -223,7 +234,18 @@ run at all eight shifts for every step and keeps only nodes inside the ball.
 | no end-to-end run in the pinned environment; no runner, hashes or run id | done as a **rehearsal**: `data/protocol_run/` (hashes, environment, run id) |
 
 The runner was held back until a yes, while the missing runner was itself one of the reasons for a no; it exists now so that it can be
-reviewed. Whether to freeze at all, after the outcome is known, is the human's decision (R11.1).
+reviewed. Whether to freeze at all, after the outcome is known, is the human's decision (R11.1, still open; now R12.1).
+
+**GPT's round-11 review of the run code.** Claude checked each finding in the code; all are true descriptions.
+
+| Finding (GPT, round 11) | State in v2.7 |
+|---|---|
+| the C kernel was rebuilt only when the `.c` file was newer: a changed flag or compiler went unnoticed | fixed: the library is named after source, compiler path and version, flags and machine; its SHA-256 goes into `environment.txt` |
+| `git status` looked at three directories, the hashes cover more files | fixed: one list for both |
+| a later script read `metrics.csv` without checking which run wrote it | fixed: `verdict.json` is written last and holds the hashes of the outputs; `read_run_record` also checks the run id, the geometry files and the seven rows |
+| an interrupted run could leave old and new output files mixed | fixed by the same means: a mixed or unfinished record is refused (no temporary directory) |
+| M4 in the polyline convergence test uses the second-finest order | labelled as a diagnostic |
+| a segment of zero length would give NaN in the kernel | left as it is: `validate` refuses such a file, and a NaN is better than a silent skip |
 
 **Files to hash** (GPT's round-7 list plus the round-8 additions): `docs/fa/09-protocol-draft.md` and `docs/en/09-protocol-draft.md`;
 `code/_paths.py`, `code/rodin_biot_savart.py`, `code/rsi2013_vs_rmf2024.py` (imported by the round files), `code/round4_checks.py`,

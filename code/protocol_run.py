@@ -10,17 +10,19 @@ import csv
 import hashlib
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 
 import protocol_params as pp
 from _paths import DATA, ROOT
-from fastfield import KERNEL_NAME, Model, load_model
+from fastfield import KERNEL_BUILD, KERNEL_NAME, Model, load_model
 from protocol_geometry import LENGTH, OUT as GEOMETRY_DIR, _path_length, geometries, knot_vertices, read_units, validate
 from round4_checks import grad_frobenius
 from round5_checks import fib_sphere, m2_values
@@ -131,7 +133,9 @@ def knot_model(nseg):
 
 
 def knot_convergence():
-    """Rodin A against the number of polyline segments (same 10 m of wire each time)."""
+    """Rodin A against the number of polyline segments (same 10 m of wire each time).
+
+    A convergence diagnostic only: M4 is taken at the second-finest Gauss order to save time and is not the M4 of the run."""
     rows = []
     for n in pp.KNOT_SEGMENTS_CHECK:
         f = knot_model(n)
@@ -173,10 +177,50 @@ def decide(metrics, references=pp.VALID_REFERENCES, checks_failed=()):
 
 
 # ---------------------------------------------------------------- provenance
+# the inputs of a run: the same list is hashed and asked of `git status` (GPT, round 11: the status looked at fewer paths)
+HASHED_PATTERNS = ("code/*.py", "code/*.c", "tests/*.py", "data/protocol/*", "requirements*.txt", "docs/en/09-protocol-draft.md",
+                   "docs/fa/09-protocol-draft.md", "data/round6_reference_points.csv", "Makefile")
+# the files a run writes before verdict.json; verdict.json carries their hashes and is written last
+RUN_OUTPUTS = ("metrics.csv", "m1.csv", "m2_runs.csv", "m2_sets.csv", "m2_lattice.csv", "m4.csv", "knot_convergence.csv",
+               "hashes.txt", "environment.txt")
+
+
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def hashed_files():
-    pats = ["code/*.py", "code/*.c", "tests/*.py", "data/protocol/*", "requirements*.txt", "docs/en/09-protocol-draft.md",
-            "docs/fa/09-protocol-draft.md", "data/round6_reference_points.csv", "Makefile"]
-    return sorted({p for pat in pats for p in ROOT.glob(pat) if p.is_file()})
+    return sorted({p for pat in HASHED_PATTERNS for p in ROOT.glob(pat) if p.is_file()})
+
+
+def uncommitted_inputs():
+    return git("status", "--porcelain", "--", *HASHED_PATTERNS)
+
+
+def read_run_record(folder=OUT):
+    """(verdict, {geometry: metrics row}) of a complete run made from the present geometry files, otherwise ValueError."""
+    folder = Path(folder)
+    if not (folder / "verdict.json").is_file():
+        raise ValueError("no verdict.json: the run did not finish")
+    verdict = json.loads((folder / "verdict.json").read_text())
+    sums = verdict.get("outputs_sha256", {})
+    if set(sums) != set(RUN_OUTPUTS):
+        raise ValueError("verdict.json does not list the outputs of this run")
+    for name, digest in sums.items():
+        if not (folder / name).is_file() or sha256_file(folder / name) != digest:
+            raise ValueError(f"{name} is not the file written by run {verdict['run_id']}")
+    hashes = (folder / "hashes.txt").read_text().splitlines()
+    if not verdict["run_id"].endswith(hashlib.sha256(chr(10).join(hashes).encode()).hexdigest()[:12]):
+        raise ValueError("hashes.txt does not belong to the run id")
+    recorded = {path: digest for digest, path in (line.split("  ", 1) for line in hashes) if path.startswith("data/protocol/")}
+    present = {p.relative_to(ROOT).as_posix(): sha256_file(p) for p in ROOT.glob("data/protocol/*") if p.is_file()}
+    if recorded != present:
+        raise ValueError("the geometry files have changed since the run")
+    with open(folder / "metrics.csv") as fh:
+        rows = {r["geometry"]: r for r in csv.DictReader(fh)}
+    if set(rows) != set(geometries()):
+        raise ValueError("metrics.csv does not hold exactly the geometries of the protocol")
+    return verdict, rows
 
 
 def git(*args):
@@ -201,11 +245,11 @@ def main():
         sys.exit(f"invalid geometry, nothing computed: { {n: p[:3] for n, p in problems.items() if p} }")
     OUT.mkdir(exist_ok=True)
     started = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    hashes = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}" for p in hashed_files()]
-    commit, dirty = git("rev-parse", "HEAD"), bool(git("status", "--porcelain", "--", "code", "tests", "data/protocol"))
+    hashes = [f"{sha256_file(p)}  {p.relative_to(ROOT).as_posix()}" for p in hashed_files()]
+    commit, dirty = git("rev-parse", "HEAD"), bool(uncommitted_inputs())
     run_id = f"{started}-{hashlib.sha256(chr(10).join(hashes).encode()).hexdigest()[:12]}"
     cc = shutil.which("gcc") or shutil.which("cc")
-    env = environment_lines() + [f"field kernel {KERNEL_NAME}",
+    env = environment_lines() + [f"field kernel {KERNEL_NAME}, {KERNEL_BUILD}",
                                  subprocess.run([cc, "--version"], capture_output=True, text=True).stdout.splitlines()[0] if cc else "no compiler"]
 
     metrics, rows_metrics, rows_m1, rows_runs, rows_sets, rows_lat, rows_m4, failed = {}, [], [], [], [], [], [], []
@@ -254,6 +298,7 @@ def main():
                                      "step of the M1 interior lattice (chosen: protocol_params.M1_INTERIOR_LATTICE_M)",
                                      "point count of the M2 surface sample (chosen: protocol_params.M2_SURFACE_POINTS)"])
 
+    (OUT / "verdict.json").unlink(missing_ok=True)     # an interrupted write leaves no verdict, so no reader accepts it
     write_csv(OUT / "metrics.csv", rows_metrics)
     write_csv(OUT / "m1.csv", rows_m1)
     write_csv(OUT / "m2_runs.csv", rows_runs)
@@ -261,9 +306,11 @@ def main():
     write_csv(OUT / "m2_lattice.csv", rows_lat)
     write_csv(OUT / "m4.csv", rows_m4)
     write_csv(OUT / "knot_convergence.csv", [{k: (f"{v:.9e}" if isinstance(v, float) else v) for k, v in r.items()} for r in knot_rows])
-    (OUT / "verdict.json").write_text(json.dumps(out, indent=2) + "\n")
     (OUT / "hashes.txt").write_text("\n".join(hashes) + "\n")
     (OUT / "environment.txt").write_text("\n".join(env) + "\n")
+    out["outputs_sha256"] = {name: sha256_file(OUT / name) for name in RUN_OUTPUTS}
+    (OUT / "verdict.json.tmp").write_text(json.dumps(out, indent=2) + "\n")
+    os.replace(OUT / "verdict.json.tmp", OUT / "verdict.json")
     print(f"registered verdict: {verdict['verdict']} | with Ref-4b: {sensitivity['verdict']} | checks failed: {failed or 'none'}")
     print(f"run id {run_id}, commit {commit[:7]}{' + uncommitted changes' if dirty else ''}, {time.time() - t0:.0f} s")
 

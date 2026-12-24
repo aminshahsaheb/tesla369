@@ -21,6 +21,7 @@ data:
 	$(PY) code/round9_checks.py
 	$(PY) code/protocol_run.py
 	$(PY) code/round10_checks.py
+	$(PY) code/round11_checks.py
 	$(PY) code/rodin_biot_savart.py
 	$(PY) code/biophysics_estimates.py
 

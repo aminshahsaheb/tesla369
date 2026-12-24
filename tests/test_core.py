@@ -6,9 +6,13 @@ These tests do not prove physics. They check that the code reproduces the arithm
 and the data-consistency findings that the documents state, so a change in a script that
 silently changes a published number fails here.
 """
+import csv
 import math
+import shutil
+import subprocess
 import sys
 import unittest
+from unittest import mock
 from math import gcd
 from pathlib import Path
 
@@ -29,10 +33,11 @@ import protocol_geometry as pg  # noqa: E402
 import round8_checks as r8  # noqa: E402
 import round9_checks as r9  # noqa: E402
 import protocol_params as pp  # noqa: E402
-from _paths import DATA  # noqa: E402
+from _paths import DATA, ROOT  # noqa: E402
 import tempfile  # noqa: E402
 import fastfield as ff  # noqa: E402
 import protocol_run as prun  # noqa: E402
+import round11_checks as r11  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -834,6 +839,70 @@ class TestRound10(unittest.TestCase):
         self.assertGreater(float(a["model_over_twin_M1"]), 1.10)
         self.assertLess(max(float(a["model_over_twin_M2"]), float(a["model_over_twin_M3"])), 0.9)
         self.assertLess(max(float(b[f"model_over_twin_{m}"]) for m in ("M1", "M2", "M3")), 0.9)
+
+class TestRound11(unittest.TestCase):
+    """GPT's round-11 report: three integrity faults in the run code, the radius of the sphere, and what the twin bounds."""
+
+    def test_kernel_build_is_named_after_source_compiler_and_flags(self):
+        cc = shutil.which("gcc") or shutil.which("cc")
+        if cc is None:
+            self.skipTest("no C compiler")
+        key = ff._build_key(cc, b"source a")
+        self.assertNotEqual(key, ff._build_key(cc, b"source b"))
+        with mock.patch.object(ff, "CFLAGS", ff.CFLAGS + ["-DCHANGED"]):
+            self.assertNotEqual(key, ff._build_key(cc, b"source a"))
+        self.assertIn("library sha256", ff.KERNEL_BUILD)
+
+    def test_git_status_is_asked_about_every_hashed_file(self):
+        if not (ROOT / ".git").exists() or shutil.which("git") is None:
+            self.skipTest("not a git checkout")
+        listed = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", *prun.HASHED_PATTERNS],
+                                cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual(sorted(listed), sorted(p.relative_to(ROOT).as_posix() for p in prun.hashed_files()))
+
+    def test_run_record_is_refused_when_unfinished_or_altered(self):
+        verdict, rows = prun.read_run_record()
+        self.assertEqual(len(rows), 7)
+        self.assertFalse(verdict["uncommitted_changes_in_inputs"])
+        with tempfile.TemporaryDirectory() as d:
+            copy = Path(d) / "run"
+            shutil.copytree(prun.OUT, copy)
+            prun.read_run_record(copy)
+            with open(copy / "metrics.csv", "a") as fh:
+                fh.write("\n")
+            with self.assertRaisesRegex(ValueError, "metrics.csv"):
+                prun.read_run_record(copy)
+            (copy / "verdict.json").unlink()
+            with self.assertRaisesRegex(ValueError, "did not finish"):
+                prun.read_run_record(copy)
+
+    def test_current_averaged_about_an_axis_bounds_the_axial_field_only(self):
+        rows = {r["path"]: r for r in r11.on_axis_rows()}
+        for r in rows.values():
+            self.assertLessEqual(r["twin_wire_over_path_wire"], 1.0 + 1e-12, r["path"])
+            self.assertLess(float(r["Bz_max_rel_diff_path_vs_twin"]), 1e-4, r["path"])
+        single, rodin = rows["T(5,1) on the Rodin A torus"], rows["T(5,12) (Rodin A)"]
+        self.assertAlmostEqual(float(single["path_Bz_centre_T_per_A"]) / float(rodin["path_Bz_centre_T_per_A"]), 1.0, places=4)
+        self.assertLess(single["path_abs_B_over_equal_wire_twin"], 1.0)          # GPT's example is still below its own twin
+        tilted = rows["circle R = 3.2125 cm tilted 60 degrees"]
+        self.assertGreater(tilted["path_abs_B_over_equal_wire_twin"], 1.3)       # the full field is not bounded
+        self.assertLess(float(rodin["path_Bacross_centre_T_per_A"]), 1e-12)      # rotational symmetry: axial only
+
+    def test_committed_radius_sweep_and_intervals(self):
+        _, record = prun.read_run_record()
+        with open(DATA / "round11_radius_sweep.csv") as fh:
+            sweep = {(float(r["radius_cm"]), r["model"]): r for r in csv.DictReader(fh)}
+        for name in ("rodin_a", "rodin_b", "ref1", "ref2", "ref3", "ref4b"):
+            for key, col in (("M1", "M1_T_per_m_per_A"), ("M2", "M2_T2_per_m_per_A2")):
+                self.assertAlmostEqual(float(sweep[(1.0, name)][key]) / float(record[name][col]), 1.0, delta=1e-5, msg=(name, key))
+        ratio = lambda r, a, b: float(sweep[(r, a)]["M1"]) / float(sweep[(r, b)]["M1"])
+        self.assertAlmostEqual(ratio(0.5, "rodin_a", "twin_a"), 0.5943, places=3)
+        self.assertGreater(ratio(1.0, "rodin_a", "twin_a"), 1.10)
+        with open(DATA / "round11_ratio_intervals.csv") as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertEqual(len(rows), 12)
+        self.assertEqual({r["crosses_threshold"] for r in rows}, {"False"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,7 +9,6 @@
    model's current averaged over rotations about the axis. No radius is chosen by hand. The twin needs less wire, so it is scaled
    up to the model's 10 m before the metrics are compared.
 """
-import csv
 import math
 
 import numpy as np
@@ -18,7 +17,7 @@ import protocol_params as pp
 from _paths import DATA
 from fastfield import Model, segments_sum
 from protocol_geometry import bundle_rings, read_units
-from protocol_run import metric_m3, multistart, write_csv
+from protocol_run import metric_m3, multistart, read_run_record, write_csv
 from round9_checks import surface_max_fibonacci
 
 # GPT, round 10 (values as printed in its CSV): M1 T/(m A), M2 T^2/(m A^2), M3 mT/A, M4 T/A
@@ -30,8 +29,8 @@ GPT = {"rodin_a": (0.02554045810669527, 6.085412717410426e-06, 0.529741636674438
 
 
 def run_metrics():
-    with open(DATA / "protocol_run" / "metrics.csv") as fh:
-        return {r["geometry"]: r for r in csv.DictReader(fh)}
+    """Rows of the run record, only if it is complete and made from the present geometry files (GPT, round 11)."""
+    return read_run_record()[1]
 
 
 def gpt_comparison():
@@ -102,44 +101,59 @@ def proximity_control():
                  rodin_b_over_this_M3=round(float(rodin["M3_T_per_A"]) / m3, 4))]
 
 
-def axisymmetric_twins(n_a=240, n_b=64):
-    """Rings with the azimuthal average of each Rodin model's current.
+def twin_rings(name, n_a=240, n_b=64):
+    """Rings with the azimuthal average of one Rodin model's current: (units of the model, rings (r, z, ampere-turns), sense).
 
     Rodin A, torus knot: the tube angle v is uniform along the path, so the average is (turns about the axis) x weight spread
     evenly in v on the torus (the poloidal part makes a field only inside the tube).
     Rodin B, chords at distance p from the centre: with r = p cosh(u) the averaged azimuthal ampere-turns are
     (number of chords) x weight x du / (pi cosh u); the radial currents of the in and out halves cancel."""
+    unit = read_units(name)[0]
+    P, w = unit["P"], unit["weight"]
+    rho = np.hypot(P[:, 0], P[:, 1])
+    turns = float(np.sum(np.diff(np.unwrap(np.arctan2(P[:, 1], P[:, 0]))))) / (2 * math.pi)
+    sense = unit["sign"] * math.copysign(1, turns)
+    if name == "rodin_a":
+        R, a = (rho.max() + rho.min()) / 2, (rho.max() - rho.min()) / 2
+        v = 2 * math.pi * np.arange(n_a) / n_a
+        rings = zip(R + a * np.cos(v), a * np.sin(v), np.full(n_a, abs(turns) * w / n_a))
+    else:
+        s0, s1 = P[:-1], P[1:]
+        t = np.clip(-np.sum(s0 * (s1 - s0), axis=1) / np.sum((s1 - s0) ** 2, axis=1), 0, 1)
+        dist = float(np.linalg.norm(s0 + t[:, None] * (s1 - s0), axis=1).min())
+        U = math.acosh(rho.max() / dist)
+        x, g = np.polynomial.legendre.leggauss(n_b)
+        u, du = U * (x + 1) / 2, U * g / 2
+        rings = zip(dist * np.cosh(u), np.zeros(n_b), (len(P) - 1) * w * du / (math.pi * np.cosh(u)))
+    return unit, list(rings), sense
+
+
+def twin_model(name, rings, sense, scale=1.0):
+    return Model(f"twin of {name}", [dict(kind="rings", radius=r, z=z, sign=sense, weight=scale * n) for r, z, n in rings])
+
+
+def wire_of(unit, rings):
+    """(wire of the model, wire the twin needs), metres."""
+    P, w = unit["P"], unit["weight"]
+    return float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()) * w, sum(2 * math.pi * r * n for r, _, n in rings)
+
+
+def axisymmetric_twins(n_a=240, n_b=64):
+    """Each Rodin model against its twin scaled up to the same 10 m."""
     rows = []
     z_axis = np.array([(0.0, 0.0, z) for z in (0.0, 0.005, 0.01, 0.03)])
+    record = run_metrics()
     for name in ("rodin_a", "rodin_b"):
-        unit = read_units(name)[0]
-        P, w = unit["P"], unit["weight"]
-        rho = np.hypot(P[:, 0], P[:, 1])
-        turns = float(np.sum(np.diff(np.unwrap(np.arctan2(P[:, 1], P[:, 0]))))) / (2 * math.pi)
-        sense = unit["sign"] * math.copysign(1, turns)
-        if name == "rodin_a":
-            R, a = (rho.max() + rho.min()) / 2, (rho.max() - rho.min()) / 2
-            v = 2 * math.pi * np.arange(n_a) / n_a
-            rings = zip(R + a * np.cos(v), a * np.sin(v), np.full(n_a, abs(turns) * w / n_a))
-        else:
-            s0, s1 = P[:-1], P[1:]
-            t = np.clip(-np.sum(s0 * (s1 - s0), axis=1) / np.sum((s1 - s0) ** 2, axis=1), 0, 1)
-            dist = float(np.linalg.norm(s0 + t[:, None] * (s1 - s0), axis=1).min())
-            U = math.acosh(rho.max() / dist)
-            x, g = np.polynomial.legendre.leggauss(n_b)
-            u, du = U * (x + 1) / 2, U * g / 2
-            rings = zip(dist * np.cosh(u), np.zeros(n_b), (len(P) - 1) * w * du / (math.pi * np.cosh(u)))
-        rings = list(rings)
-        wire_model = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()) * w
-        wire_twin = sum(2 * math.pi * r * n for r, _, n in rings)
-        twin = lambda k: Model(f"twin of {name}", [dict(kind="rings", radius=r, z=z, sign=sense, weight=k * n) for r, z, n in rings])
+        unit, rings, sense = twin_rings(name, n_a, n_b)
+        wire_model, wire_twin = wire_of(unit, rings)
+        turns = float(np.sum(np.diff(np.unwrap(np.arctan2(unit["P"][:, 1], unit["P"][:, 0]))))) / (2 * math.pi)
         model = Model(name, read_units(name))
-        axis_diff = np.abs(twin(1.0)(z_axis) - model(z_axis)).max() / np.abs(model(z_axis)).max()
-        f = twin(wire_model / wire_twin)
+        axis_diff = np.abs(twin_model(name, rings, sense)(z_axis) - model(z_axis)).max() / np.abs(model(z_axis)).max()
+        f = twin_model(name, rings, sense, wire_model / wire_twin)
         m1 = surface_max_fibonacci(f, pp.M1_STEPS_PRIMARY_M[-1], n_points=pp.M1_FIB_POINTS)
         m2 = multistart(f, pp.M2_STEPS_M[-1])[2]
         m3 = metric_m3(f)
-        ours = run_metrics()[name]
+        ours = record[name]
         rows.append(dict(model=name, turns_about_axis=round(abs(turns), 6), wire_fraction_needed_by_twin=round(wire_twin / wire_model, 4),
                          axis_field_max_rel_diff=f"{axis_diff:.2e}", twin_M1=f"{m1:.6e}", twin_M2=f"{m2:.6e}", twin_M3_T_per_A=f"{m3:.6e}",
                          model_over_twin_M1=round(float(ours["M1_T_per_m_per_A"]) / m1, 4),

@@ -7,6 +7,9 @@ The segment sum uses a small C kernel (segments_kernel.c) built on demand into c
 numpy kernel of round4_checks, which is the reference the tests compare against.
 """
 import ctypes
+import hashlib
+import os
+import platform
 import shutil
 import subprocess
 from pathlib import Path
@@ -21,25 +24,42 @@ BUILD = HERE / "_build"
 CFLAGS = ["-O3", "-fPIC", "-shared", "-fopenmp", "-fno-fast-math", "-ffp-contract=off"]
 
 
+def _build_key(cc, source):
+    """Names a build after what goes into it: source, compiler (path and version), flags and machine.
+
+    A time stamp cannot see a new flag or a new compiler (GPT, round 11)."""
+    version = subprocess.run([cc, "--version"], capture_output=True).stdout
+    h = hashlib.sha256()
+    for part in (source, os.path.realpath(cc).encode(), version, " ".join(CFLAGS).encode(),
+                 f"{platform.system()} {platform.machine()}".encode()):
+        h.update(len(part).to_bytes(8, "little"))
+        h.update(part)
+    return h.hexdigest()[:16]
+
+
 def _load_kernel():
+    """(library or None, description of the build for the run record)."""
     cc = shutil.which("gcc") or shutil.which("cc")
     src = HERE / "segments_kernel.c"
-    so = BUILD / "segments_kernel.so"
     if cc is None:
-        return None
-    if not so.exists() or so.stat().st_mtime < src.stat().st_mtime:
+        return None, "no compiler"
+    key = _build_key(cc, src.read_bytes())
+    so = BUILD / f"segments_kernel-{key}.so"
+    if not so.exists():
         BUILD.mkdir(exist_ok=True)
-        r = subprocess.run([cc, *CFLAGS, str(src), "-o", str(so), "-lm"], capture_output=True, text=True)
+        tmp = BUILD / f"{so.name}.{os.getpid()}.tmp"
+        r = subprocess.run([cc, *CFLAGS, str(src), "-o", str(tmp), "-lm"], capture_output=True, text=True)
         if r.returncode != 0:
-            return None
+            return None, "build failed"
+        os.replace(tmp, so)
     lib = ctypes.CDLL(str(so))
     arr = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
     lib.segments_field.argtypes = [arr, ctypes.c_long, arr, arr, ctypes.c_long, arr]
     lib.segments_field.restype = None
-    return lib
+    return lib, f"build {key}, library sha256 {hashlib.sha256(so.read_bytes()).hexdigest()}"
 
 
-_KERNEL = _load_kernel()
+_KERNEL, KERNEL_BUILD = _load_kernel()
 KERNEL_NAME = "numpy" if _KERNEL is None else "c"
 
 
