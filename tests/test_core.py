@@ -561,73 +561,6 @@ class TestRound8(unittest.TestCase):
         self.assertLess(r["interior_spread_pct"], 0.5)
 
 
-class TestRound10(unittest.TestCase):
-    """GPT's round-10 report (weights and Ref-1 missing from the computed models) and the near-axis defect found while checking it."""
-
-    def test_loop_field_is_accurate_on_and_near_the_axis(self):
-        R, z0 = 0.032125, -0.0160625
-        t = (np.arange(4000) + 0.5) * 2 * np.pi / 4000
-        src = np.column_stack([R * np.cos(t), R * np.sin(t), np.full(len(t), z0)])
-        dl = np.column_stack([-R * np.sin(t), R * np.cos(t), np.zeros(len(t))]) * (2 * np.pi / len(t))
-        for rho in (0.0, 1e-11, 1e-9, 3.2e-5, 3.3e-5, 1e-3, 1e-2):
-            P = np.array([[rho * np.cos(0.7), rho * np.sin(0.7), 0.004]])
-            d = P[0] - src
-            ref = 1e-7 * np.sum(np.cross(dl, d) / np.linalg.norm(d, axis=1)[:, None] ** 3, axis=0)
-            got = r4.loop_field(P, R, z0)[0]
-            np.testing.assert_allclose(got, ref, rtol=0, atol=1e-10 * np.linalg.norm(ref), err_msg=f"rho={rho}")
-
-    def test_optimiser_cannot_climb_axis_noise(self):
-        field = r4.models()["Helmholtz R=3.2125 cm"]
-        pole = float(r4.grad_frobenius(np.array([[0.0, 0.0, 0.01]]), field, 5e-6)[0])
-        found = r9.surface_max_fibonacci(field, 5e-6)
-        self.assertAlmostEqual(found / pole, 1.0, places=6)
-
-    def test_c_kernel_equals_numpy_kernel(self):
-        if ff.KERNEL_NAME != "c":
-            self.skipTest("no C compiler: the numpy kernel is in use")
-        _, a, b = ff.load_model("rodin_a").segments[0]
-        P = np.random.default_rng(1).uniform(-0.0057, 0.0057, (500, 3))
-        np.testing.assert_allclose(ff.segments_sum(P, a, b), r4.field_chunked(P, a, b), rtol=1e-12, atol=1e-18)
-
-    def test_models_carry_sign_and_weight_of_the_files(self):
-        P = np.random.default_rng(2).uniform(-0.0057, 0.0057, (20, 3))
-        w = pg.read_units("rodin_b")[0]["weight"]
-        a, b = r4.polyline_ab(pg.read_units("rodin_b")[0]["P"])
-        np.testing.assert_allclose(ff.load_model("rodin_b")(P), w * r4.field_chunked(P, a, b), rtol=1e-12, atol=1e-18)
-        want = sum(u["sign"] * u["weight"] * r4.loop_field(P, u["radius"], u["z"]) for u in pg.read_units("ref3"))
-        np.testing.assert_allclose(ff.load_model("ref3")(P), want, rtol=1e-12, atol=1e-18)
-        self.assertLess(np.linalg.norm(ff.load_model("ref3")(np.zeros((1, 3)))), 1e-15)
-
-    def test_model_loader_refuses_an_invalid_file(self):
-        with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "ref1_rings.csv").write_text("ring_id,radius_m,z_m,current_sign,winding_weight\n1,-0.03,0,1,5\n")
-            with self.assertRaises(ValueError):
-                ff.load_model("ref1", Path(d))
-
-    def test_decision_rule_cases(self):
-        def table(a, b):
-            m = {r: {"M1": 1.0, "M2": 1.0, "M3": 1.0} for r in ("ref1", "ref2", "ref3")}
-            m["ref3"]["M3"] = 0.0
-            m["rodin_a"], m["rodin_b"] = (dict(zip(("M1", "M2", "M3"), v)) for v in (a, b))
-            return m
-        win, lose = (1.2, 1.2, 1.0), (0.5, 0.5, 0.5)
-        self.assertEqual(prun.decide(table(win, win))["verdict"], "advantage")
-        self.assertEqual(prun.decide(table(lose, lose))["verdict"], "no advantage")
-        self.assertEqual(prun.decide(table(lose, win))["verdict"], "inconclusive")
-        self.assertEqual(prun.decide(table(win, win), checks_failed=["x"])["verdict"], "inconclusive")
-        split = prun.decide(table((0.5, 1.2, 1.0), (1.2, 0.5, 1.0)))       # the two readings of the sentence differ here
-        self.assertEqual((split["verdict"], split["verdict_other_reading"]), ("inconclusive", "no advantage"))
-
-    def test_protocol_numbers_match_the_draft(self):
-        self.assertEqual(pp.M1_FIB_POINTS, 20000)
-        self.assertEqual(pp.VALID_REFERENCES, ("ref1", "ref2", "ref3"))
-        self.assertEqual((pp.GRADIENT_MARGIN, pp.M3_FLOOR), (1.10, 0.90))
-        for doc in ("en", "fa"):
-            text = (DATA.parent / "docs" / doc / "09-protocol-draft.md").read_text(encoding="utf-8")
-            for needle in ("20000", "0.005", "202601", "1.10"):
-                self.assertIn(needle, text)
-
-
 class TestRound9(unittest.TestCase):
     """GPT's round-9 findings: validation of bad content, seeds in code equal seeds in the draft, dependencies, every optimiser run recorded."""
 
@@ -680,9 +613,11 @@ class TestRound9(unittest.TestCase):
     def test_repeated_vertex_and_short_or_empty_files_are_rejected(self):
         d = self._copy()
         import csv
-        rows = list(csv.reader(open(d / "rodin_b_paths.csv")))
+        with open(d / "rodin_b_paths.csv") as fh:
+            rows = list(csv.reader(fh))
         rows[2][2:5] = rows[1][2:5]
-        csv.writer(open(d / "rodin_b_paths.csv", "w", newline="")).writerows(rows)
+        with open(d / "rodin_b_paths.csv", "w", newline="") as fh:
+            csv.writer(fh).writerows(rows)
         self.assertTrue(any("zero-length" in m for m in pg.validate("rodin_b", d)))
         (d / "ref1_rings.csv").write_text("ring_id,radius_m,z_m,current_sign,winding_weight\n")
         self.assertTrue(any("no data rows" in m for m in pg.validate("ref1", d)))
@@ -784,6 +719,121 @@ class TestRound9(unittest.TestCase):
             self.assertEqual(r["within_limit"], "True", msg=r["model"])
             self.assertEqual(int(r["sobol_seed"]), 202604)
 
+
+class TestRound10(unittest.TestCase):
+    """GPT's round-10 report (weights and Ref-1 missing from the computed models) and the near-axis defect found while checking it."""
+
+    def test_loop_field_is_accurate_on_and_near_the_axis(self):
+        R, z0 = 0.032125, -0.0160625
+        t = (np.arange(4000) + 0.5) * 2 * np.pi / 4000
+        src = np.column_stack([R * np.cos(t), R * np.sin(t), np.full(len(t), z0)])
+        dl = np.column_stack([-R * np.sin(t), R * np.cos(t), np.zeros(len(t))]) * (2 * np.pi / len(t))
+        for rho in (0.0, 1e-11, 1e-9, 3.2e-5, 3.3e-5, 1e-3, 1e-2):
+            P = np.array([[rho * np.cos(0.7), rho * np.sin(0.7), 0.004]])
+            d = P[0] - src
+            ref = 1e-7 * np.sum(np.cross(dl, d) / np.linalg.norm(d, axis=1)[:, None] ** 3, axis=0)
+            got = r4.loop_field(P, R, z0)[0]
+            np.testing.assert_allclose(got, ref, rtol=0, atol=1e-10 * np.linalg.norm(ref), err_msg=f"rho={rho}")
+
+    def test_optimiser_cannot_climb_axis_noise(self):
+        field = r4.models()["Helmholtz R=3.2125 cm"]
+        pole = float(r4.grad_frobenius(np.array([[0.0, 0.0, 0.01]]), field, 5e-6)[0])
+        found = r9.surface_max_fibonacci(field, 5e-6)
+        self.assertAlmostEqual(found / pole, 1.0, places=6)
+
+    def test_c_kernel_equals_numpy_kernel(self):
+        if ff.KERNEL_NAME != "c":
+            self.skipTest("no C compiler: the numpy kernel is in use")
+        _, a, b = ff.load_model("rodin_a").segments[0]
+        P = np.random.default_rng(1).uniform(-0.0057, 0.0057, (500, 3))
+        np.testing.assert_allclose(ff.segments_sum(P, a, b), r4.field_chunked(P, a, b), rtol=1e-12, atol=1e-18)
+
+    def test_models_carry_sign_and_weight_of_the_files(self):
+        P = np.random.default_rng(2).uniform(-0.0057, 0.0057, (20, 3))
+        w = pg.read_units("rodin_b")[0]["weight"]
+        a, b = r4.polyline_ab(pg.read_units("rodin_b")[0]["P"])
+        np.testing.assert_allclose(ff.load_model("rodin_b")(P), w * r4.field_chunked(P, a, b), rtol=1e-12, atol=1e-18)
+        want = sum(u["sign"] * u["weight"] * r4.loop_field(P, u["radius"], u["z"]) for u in pg.read_units("ref3"))
+        np.testing.assert_allclose(ff.load_model("ref3")(P), want, rtol=1e-12, atol=1e-18)
+        self.assertLess(np.linalg.norm(ff.load_model("ref3")(np.zeros((1, 3)))), 1e-15)
+
+    def test_model_loader_refuses_an_invalid_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "ref1_rings.csv").write_text("ring_id,radius_m,z_m,current_sign,winding_weight\n1,-0.03,0,1,5\n")
+            with self.assertRaises(ValueError):
+                ff.load_model("ref1", Path(d))
+
+    def test_decision_rule_cases(self):
+        def table(a, b):
+            m = {r: {"M1": 1.0, "M2": 1.0, "M3": 1.0} for r in ("ref1", "ref2", "ref3")}
+            m["ref3"]["M3"] = 0.0
+            m["rodin_a"], m["rodin_b"] = (dict(zip(("M1", "M2", "M3"), v)) for v in (a, b))
+            return m
+        win, lose = (1.2, 1.2, 1.0), (0.5, 0.5, 0.5)
+        self.assertEqual(prun.decide(table(win, win))["verdict"], "advantage")
+        self.assertEqual(prun.decide(table(lose, lose))["verdict"], "no advantage")
+        self.assertEqual(prun.decide(table(lose, win))["verdict"], "inconclusive")
+        self.assertEqual(prun.decide(table(win, win), checks_failed=["x"])["verdict"], "inconclusive")
+        split = prun.decide(table((0.5, 1.2, 1.0), (1.2, 0.5, 1.0)))       # the two readings of the sentence differ here
+        self.assertEqual((split["verdict"], split["verdict_other_reading"]), ("inconclusive", "no advantage"))
+
+    def test_protocol_numbers_match_the_draft(self):
+        self.assertEqual(pp.M1_FIB_POINTS, 20000)
+        self.assertEqual(pp.VALID_REFERENCES, ("ref1", "ref2", "ref3"))
+        self.assertEqual((pp.GRADIENT_MARGIN, pp.M3_FLOOR), (1.10, 0.90))
+        for doc in ("en", "fa"):
+            text = (DATA.parent / "docs" / doc / "09-protocol-draft.md").read_text(encoding="utf-8")
+            for needle in ("20000", "0.005", "202601", "1.10"):
+                self.assertIn(needle, text)
+
+    def test_committed_run_verdicts(self):
+        import json
+        rec = json.loads((DATA / "protocol_run" / "verdict.json").read_text(encoding="utf-8"))
+        self.assertTrue(rec["status"].startswith("REHEARSAL, not frozen"))
+        self.assertEqual(rec["registered"]["verdict"], "inconclusive")
+        self.assertEqual(rec["sensitivity_with_ref4b"]["verdict"], "no advantage")
+        self.assertEqual(rec["registered"]["checks_failed"], [])
+
+    def test_committed_run_agrees_with_gpt_and_the_control_beats_rodin_b(self):
+        import csv
+        with open(DATA / "round10_gpt_comparison.csv") as fh:
+            diffs = [abs(float(r["difference_pct"])) for r in csv.DictReader(fh) if r["difference_pct"]]
+        self.assertEqual(len(diffs), 19)  # 5 geometries x 4 metrics, less the zero centre field of the opposed pair
+        self.assertLess(max(diffs), 1e-3)
+        with open(DATA / "round10_proximity_control.csv") as fh:
+            ctl = next(csv.DictReader(fh))
+        for key in ("M1", "M2", "M3"):
+            self.assertLess(float(ctl[f"rodin_b_over_this_{key}"]), 1.0)
+
+    def test_printed_eq6_is_not_divergence_free(self):
+        import csv
+        with open(DATA / "round10_eq6_divergence.csv") as fh:
+            ratios = [float(r["abs_div_over_norm_jacobian"]) for r in csv.DictReader(fh)]
+        self.assertEqual(len(ratios), 4)
+        self.assertGreater(min(ratios), 0.3)
+
+    def test_axisymmetric_twins(self):
+        import csv
+        with open(DATA / "round10_axisymmetric_twins.csv") as fh:
+            rows = {r["model"]: r for r in csv.DictReader(fh)}
+        for r in rows.values():
+            self.assertLess(float(r["axis_field_max_rel_diff"]), 1e-3)
+        # closed forms of the wire fraction, from the geometry files
+        for name, expect in (("rodin_a", None), ("rodin_b", None)):
+            unit = pg.read_units(name)[0]
+            P = unit["P"]
+            rho = np.hypot(P[:, 0], P[:, 1])
+            if name == "rodin_a":
+                R = (rho.max() + rho.min()) / 2
+                expect = 5 * 2 * math.pi * R / np.linalg.norm(np.diff(P, axis=0), axis=1).sum()
+            else:
+                p = 4.975e-2 * math.cos(math.radians(75))
+                expect = p * math.acosh(4.975e-2 / p) / math.sqrt(4.975e-2**2 - p**2)
+            self.assertAlmostEqual(float(rows[name]["wire_fraction_needed_by_twin"]), expect, delta=2e-4)
+        a, b = rows["rodin_a"], rows["rodin_b"]
+        self.assertGreater(float(a["model_over_twin_M1"]), 1.10)
+        self.assertLess(max(float(a["model_over_twin_M2"]), float(a["model_over_twin_M3"])), 0.9)
+        self.assertLess(max(float(b[f"model_over_twin_{m}"]) for m in ("M1", "M2", "M3")), 0.9)
 
 if __name__ == "__main__":
     unittest.main()

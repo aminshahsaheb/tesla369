@@ -1,0 +1,97 @@
+{
+  "status": "REHEARSAL, not frozen: no yes from GPT or from the human; values were seen before this run",
+  "run_id": "20261224T021500Z-1caa832db5e0",
+  "commit": "dd0e8ba9b6caf99a9e4391d11909d2cfb8f739a2",
+  "uncommitted_changes_in_inputs": false,
+  "registered": {
+    "verdict": "inconclusive",
+    "verdict_other_reading": "inconclusive",
+    "references": [
+      "ref1",
+      "ref2",
+      "ref3"
+    ],
+    "best_reference": {
+      "M1": 0.02750141701503621,
+      "M2": 2.0110701825304333e-05,
+      "M3": 0.0009689775772576177
+    },
+    "ratios": {
+      "rodin_a": {
+        "M1": 0.928696077469429,
+        "M2": 0.3025957408283903,
+        "M3": 0.5467016462586307
+      },
+      "rodin_b": {
+        "M1": 20.1148561970382,
+        "M2": 48.82445635727416,
+        "M3": 1.6110309057035603
+      }
+    },
+    "passes": {
+      "rodin_a": {
+        "M1": false,
+        "M2": false,
+        "M3": false
+      },
+      "rodin_b": {
+        "M1": true,
+        "M2": true,
+        "M3": true
+      }
+    },
+    "checks_failed": []
+  },
+  "sensitivity_with_ref4b": {
+    "verdict": "no advantage",
+    "verdict_other_reading": "no advantage",
+    "references": [
+      "ref1",
+      "ref2",
+      "ref3",
+      "ref4b"
+    ],
+    "best_reference": {
+      "M1": 0.4823866101466687,
+      "M2": 0.001779534408309505,
+      "M3": 0.003967639640767322
+    },
+    "ratios": {
+      "rodin_a": {
+        "M1": 0.05294603450736249,
+        "M2": 0.003419665665913003,
+        "M3": 0.13351556205643456
+      },
+      "rodin_b": {
+        "M1": 1.1467711516786037,
+        "M2": 0.5517702152870929,
+        "M3": 0.3934462212384493
+      }
+    },
+    "passes": {
+      "rodin_a": {
+        "M1": false,
+        "M2": false,
+        "M3": false
+      },
+      "rodin_b": {
+        "M1": true,
+        "M2": false,
+        "M3": false
+      }
+    },
+    "checks_failed": []
+  },
+  "knot_spread_pct": {
+    "M1": 0.2870243519820767,
+    "M2": 0.00707284939149656,
+    "M3": 0.03859693983012482,
+    "M4": 0.03865236994350054
+  },
+  "not_defined_in_draft": [
+    "stability under geometry",
+    "overlap of uncertainty intervals",
+    "step of the M1 interior lattice (chosen: protocol_params.M1_INTERIOR_LATTICE_M)",
+    "point count of the M2 surface sample (chosen: protocol_params.M2_SURFACE_POINTS)"
+  ]
+}

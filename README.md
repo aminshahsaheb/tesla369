@@ -17,6 +17,7 @@ promotion: the working assumption is that no claim is true until its own layer s
 | History | Tesla's own text (*My Inventions*) describes a compulsion to count in threes. The famous "key to the universe" quotation has no primary source; the oldest dated trace found is a 2009 blog post | `[P]`, `[S]` |
 | Electrical engineering | "Three phases is the minimum for constant power" is false: balanced two-phase at 90 degrees is constant too | `[C]` |
 | Coil geometry | The field at the centre of a toroidal winding depends only on the number of circuits around the axis, never on the numerology of the other winding number | `[T]` toy model |
+| Equal wire, two hypothetical Rodin models | With 10 m of wire each, the written rule reads **inconclusive** against distant reference coils, and **no advantage** once a plain bundle at a comparable distance is added. Plain rings carrying each model's averaged current give more centre field with the same wire (the models reach 59 % and 54 %); the one gain found is an 18 % higher maximum gradient in one model. Ideal thin filaments; the real winding path is unknown; protocol not frozen, outcome not blind | `[C]` |
 | Published data | The 2024 Table II experimental field values equal the 2013 Table I values at 3 of 3 matched rows; the 2024 paper gives no frequency and does not cite the 2013 paper. The theory columns differ. Most parsimonious reading: reuse, **unproven**; the right step is to ask the authors | `[N]` `[C]` |
 | Physics of coupling | At 1-4 mT every direct coupling path to a cell is orders of magnitude below thermal noise; coil heating (17.5 W at 1.6 A) is a real confounder | `[C]` |
 | Biology | One research network, mixed results, no independent replication, no field-only vs gadolinium control in the earliest study | `[S]` |
@@ -54,7 +55,7 @@ CITATION.cff, LICENSE, LICENSE-DOCS.md, CONTRIBUTING.md, Makefile, requirements.
 ```bash
 python3 -m pip install -r requirements.txt
 make all          # data, figures, tests
-# or: make test   # tests only (90 checks, runs in about a minute and a quarter)
+# or: make test   # tests only (101 checks, runs in about two minutes)
 ```
 
 ## Documents

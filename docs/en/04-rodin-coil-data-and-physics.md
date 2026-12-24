@@ -167,3 +167,22 @@ the thin-ring limit for five circuits is 97.8 uT/A; 102.8 uT/A per path would ne
 * **Two constructions of one polygon** (N45, `[P]` `[C]`): Fig. 1 (page 2) draws the source as a convex dodecagon, but Fig. 2 and Eqs. 8 and 9 (page 3) build "the first segment" as the chord from P1 to P6 at a winding angle of 150 degrees, which is a {12/5} chord. The text does not say which polygon enters Eq. 6 or Table II, so GPT's round-9 phrase "the paper's dodecagon is convex, not {12/5}" is too firm. With D = 9.95 cm and 150 degrees Eq. 8 gives an aperture diameter of 2.575 cm, not the printed 2.9 cm; the reason is unknown.
 * **Printed equations** (N46, observations only): Eq. 5 as printed has the wrong dimension (R^2 for a vector R); Eqs. 1 and 2 give two points one unit vector; Eq. 6 is undefined on the z axis and as printed falls like 1/r far away, whereas a closed current path falls like 1/r^3; Eq. 7 is B = curl A but is described as the gradient. Probably notation; the published numbers do not depend on it.
 * **Protocol** (N47): the faults GPT found in validation, seeds and dependencies were reproduced and fixed; the M2 lattice is a diagnostic with two acceptance checks, because its maximum depends on the shift (24 percent for Helmholtz at 1 mm) while the optimiser value does not; both M1 methods agree to 0.04 percent on all four models.
+
+## 4.9 Round 10: the equal-wire rehearsal and what the large ratios mean
+
+All seven geometries were computed from the files in `data/protocol/` with 10.000 m of wire and 1 A (N51; `data/protocol_run/`).
+The written rule gives **inconclusive**: the smooth knot (Rodin A) is below the distant references on all three metrics, the chord
+star (Rodin B) is above them (about 20 times on M1 and 49 times on M2). With the compact bundle Ref-4b added as the required
+sensitivity reading the answer is **no advantage** `[C]`.
+
+The large ratios are mostly a matter of distance. Rodin B's wire passes 1.29 cm from the centre; the three references sit at 3.2 to
+4.3 cm. An exploratory control chosen after the results, a plain bundle at 1.29 cm with the same 10 m, is stronger than Rodin B on
+all three metrics (Rodin B reaches 0.79, 0.32 and 0.33 of it; N52).
+
+A second exploratory test needs no chosen radius (N53). Average a model's current over rotations about the axis and wind the result
+as plain coaxial rings. The rings give the same field on the axis with 59 % (Rodin A) or 54 % (Rodin B) of the wire, because a
+model's wire also runs round the tube (A) or radially (B), and on average those components make no field in the region (in A the
+field stays inside the tube; in B inward and outward cancel). With equal wire the centre
+field of a model is therefore 0.59 or 0.54 of its twin's. The pattern does one thing in favour: the maximum gradient of Rodin A is
+18 % above its twin (M2 is 0.43 of it); Rodin B is below its twin on all three. Limits: thin filaments, direct current, a 1 cm sphere, three chosen metrics; the real coil's path is unknown;
+nothing here concerns time-varying or multi-phase drive or biology.

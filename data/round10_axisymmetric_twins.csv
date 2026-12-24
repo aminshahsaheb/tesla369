@@ -1,0 +1,3 @@
+model,turns_about_axis,wire_fraction_needed_by_twin,axis_field_max_rel_diff,twin_M1,twin_M2,twin_M3_T_per_A,model_over_twin_M1,model_over_twin_M2,model_over_twin_M3
+rodin_a,5.0,0.5943,6.36e-05,2.160931e-02,1.421646e-05,8.913243e-04,1.1819,0.4281,0.5943
+rodin_b,5.0,0.5433,4.07e-11,1.014454e+00,3.313377e-03,2.873328e-03,0.5453,0.2963,0.5433

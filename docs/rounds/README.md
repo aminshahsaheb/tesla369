@@ -32,7 +32,10 @@ as a record, not as a source.
 | 9 | [`round-09-prompt-for-gpt.fa.md`](round-09-prompt-for-gpt.fa.md), [`.en.md`](round-09-prompt-for-gpt.en.md) | the prompt for GPT (tasks R9.2 to R9.5). The Persian text is the one that was sent |
 | 9 | [`round-09-gpt-reply.fa.md`](round-09-gpt-reply.fa.md), [`round-09-gpt-pdf-reply.fa.md`](round-09-gpt-pdf-reply.fa.md) | GPT's reply and its second message on the 2024 PDF (raw archives; link-only and thumbnail lines stripped). Persian |
 | 9 | [`round-09-claude-review.en.md`](round-09-claude-review.en.md), [`.fa.md`](round-09-claude-review.fa.md) | Claude's review: GPT says no to the freeze again (validation, seeds, SciPy, per-run records, lattice), all reproduced and worked into v2.5; the paper's polygon is built two ways (N45); printed Eqs. 5 and 6 (N46) |
-| 10 | [`round-10-prompt-for-gpt.fa.md`](round-10-prompt-for-gpt.fa.md), [`.en.md`](round-10-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R10.2 to R10.5; R10.1 is for the human). The Persian text is the one to send |
+| 10 | [`round-10-prompt-for-gpt.fa.md`](round-10-prompt-for-gpt.fa.md), [`.en.md`](round-10-prompt-for-gpt.en.md) | the prompt for GPT (tasks R10.2 to R10.5). The Persian text is the one that was sent |
+| 10 | [`round-10-gpt-reply.fa.md`](round-10-gpt-reply.fa.md) | GPT's report (raw archive; link-only lines stripped). Persian |
+| 10 | [`round-10-claude-review.en.md`](round-10-claude-review.en.md), [`.fa.md`](round-10-claude-review.fa.md) | Claude's review: GPT is right that the computed comparison was unweighted and lacked Ref-1; the equal-wire rehearsal (inconclusive; no advantage with the near reference); Claude's near-axis error; two exploratory tests (N49 to N53) |
+| 11 | [`round-11-prompt-for-gpt.fa.md`](round-11-prompt-for-gpt.fa.md), [`.en.md`](round-11-prompt-for-gpt.en.md) | the next prompt for GPT (tasks R11.2 to R11.4; R11.1 is for the human). The Persian text is the one to send |
 
 How to run a new round: (1) send the latest prompt to the other assistant; (2) save its reply as `round-NN-<who>-reply.<lang>.md` marked "raw";
 (3) write a review in the same format as round 2; (4) update `docs/*/07-evidence-ledger.md` and `08-open-questions.md`;
@@ -41,5 +44,5 @@ How to run a new round: (1) send the latest prompt to the other assistant; (2) s
 ---
 
 **فارسی:** این پوشه گزارش کار سه‌نفره است: انسان (پرسش و تصمیم)، Claude (منبع، بررسی مستقل، مدل) و GPT (بازبینی انتقادی و بازتولید). هر دور = پرامپت + پاسخ + بازبینی.
-خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (اکنون دور 7 آماده است: `round-07-prompt-for-gpt.fa.md`): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
+خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (اکنون دور 11 آماده است: `round-11-prompt-for-gpt.fa.md`): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
 دفتر شواهد و پرسش‌های باز را به‌روز کن و پرامپت بعدی را بساز.

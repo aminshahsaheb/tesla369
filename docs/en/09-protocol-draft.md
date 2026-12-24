@@ -1,8 +1,8 @@
-# 09 Fair-comparison protocol, draft v2.5 (not frozen)
+# 09 Fair-comparison protocol, draft v2.6 (not frozen)
 
 [فارسی](../fa/09-protocol-draft.md) · [Index](00-index.md)
 
-**Status: draft. Nothing in this document has been run as a decision.** It answers ledger question Q3.2 ("is a Rodin winding
+**Status: draft, not frozen. A rehearsal has been run and its values are known (section 11).** It answers ledger question Q3.2 ("is a Rodin winding
 different from plain coils made of the same wire?") for the *magnetic field* only. It says nothing about biology.
 Authors of the draft: Claude (v2, round 4), GPT's amendments (rounds 5 to 9). v2.4 applied GPT's round-8 reply (six blockers).
 v2.5 applies GPT's round-9 reply: GPT again said no to the freeze and named implementation faults (validation of bad content, seeds in
@@ -10,14 +10,17 @@ the code that differed from the seeds written here, a dependency missing from `r
 no record of optimiser failures, a lattice value that depends on its shift); all are worked in here (section 10). It becomes a protocol
 only after an explicit yes from GPT and from the human (R10.2), after which the code and data hashes in section 10 are filled in and
 nothing changes.
+v2.6 applies GPT's round-10 report: the models computed in rounds 4 to 9 did not carry `winding_weight` and left Ref-1 out; the run now
+reads the files (`code/protocol_run.py`). The weighted values were seen before any freeze, so from here on the run can give
+traceability but not pre-registration of its outcome.
 
 **Limited version proposed by GPT (round 7): the "T-Layer Equal-Wire Protocol".** GPT says no to freezing the whole v2.2 but
 agrees to freezing a limited theory-only run once five items are complete (section 10). The run checks a thin-filament
 mathematical model. It says nothing about a real coil.
 
 **Registration wording:** the freeze is a *prospective auditable registration, unblinded*. It gives traceability and
-procedural integrity, not blindness (section 7). Until the freeze, inter-model ratios of the decision quantities M1 and M2 are
-not published; per-model per-ampere values already are (rounds 4 to 6 CSV files).
+procedural integrity, not blindness (section 7). The earlier rule of not publishing inter-model ratios of M1 and M2 before a freeze ended at
+round 10 (section 7); it never protected anything, since the ratios follow from public per-path values times public weights.
 
 ## 1. What the result can and cannot mean
 
@@ -63,6 +66,10 @@ field, a different header and a file without data rows are reported as problems,
 a positive radius, a path a positive raw length, at least four rows (three distinct vertices and the return), no repeated vertex (a
 zero-length segment) and contiguous rows. A correct total length is not enough: GPT showed that a negative ring radius passed when
 another ring's weight compensated the length (reproduced, fixed, tested; N47).
+
+**Since round 10 every model of the run is built from these files** by `code/fastfield.py`, `current_sign` and `winding_weight`
+included. The round-4 to round-9 scripts computed single unweighted passes and single loops; their M1 and M2 tables are method tests,
+not equal-wire values (GPT, round 10; N49).
 
 | Name | Definition | Wire used | Role |
 |---|---|---|---|
@@ -122,6 +129,12 @@ rule exactly as written above (3 seeds x 24 surface and 24 interior starts, step
 (spread 0.0 %; M2 per A^2, T^2/(m A^2): Rodin A 1.75503e-7, Rodin B 1.30611e-5, Helmholtz 2.84665e-9, anti-Helmholtz 5.92682e-9), so the 0.5 % criterion
 is satisfiable in practice. Rodin A differs by 0.02 % from GPT's 1.75472e-7 and from round 6 because they used 1200 segments (polyline dependence, N39). **Round 9** repeated it with a record of every optimiser run (576 runs, none without success; spread at most 1e-6 %), reproduced GPT's lattice table to the printed digit (the spread over the eight shifts: Helmholtz 24.32, 12.69 and 6.45 %; anti-Helmholtz 7.36, 3.54 and 1.72 %; Rodin B 7.44, 2.53 and 1.12 % at 1.0, 0.5 and 0.25 mm; Rodin A 5.15 % at 1.0 mm, the only step run for the 2400-segment knot) and ran both M1 methods exactly as written on all four models, Rodin A included: they agree to at most 0.04 % (N47, `data/round9_*.csv`).
 
+**Round-10 amendments to this section.** (a) Every number named here is in `code/protocol_params.py`. (b) v2.5 fixed neither the step
+of the M1 interior lattice nor the point count of the M2 surface sample; 1.0 and 0.5 mm (with the finest first-method stencil) and
+20000 points were chosen when the runner was written, **after** results had been seen. (c) The loop field lost all precision within
+about 10 nm of the symmetry axis and the M1 optimiser climbed that noise (Helmholtz M1 high by 0.04 %, which the 0.5 % agreement
+limit did not catch); the field is now evaluated by a series near the axis (N50).
+
 ## 6. Decision rule (GPT, round 5; set update round 7)
 
 The **valid reference set** is Ref-1 to Ref-3 and, once completed, Ref-4b. Ref-4 is reported beside as the ideal bound.
@@ -138,6 +151,10 @@ The **valid reference set** is Ref-1 to Ref-3 and, once completed, Ref-4b. Ref-4
 * A 10 % margin is meaningful only if the total relative uncertainty is at most about 4.76 %, because (1 + 0.0476) /
   (1 - 0.0476) is about 1.10. This is a bound, not a budget (section 8).
 
+**Two gaps in the wording, found when the rule was put into code (`protocol_run.decide`).** "Both models fail the 10 % margin in M1 or
+in M2" can mean *both fail M1, or both fail M2* (applied) or *each model fails one of them*; the other reading is reported beside and
+gives the same verdict on the present values. "Stability under geometry" and "uncertainty intervals" have no definition.
+
 ## 7. What is already known before the run (stated in advance, on purpose)
 
 Neither Claude nor GPT is blind: both have seen per-ampere gradient values (round 4 CSV, N35). Freezing therefore gives
@@ -147,6 +164,10 @@ loops (161.1 % and 225.1 %) but not against the compact benchmark Ref-4b (39.3 %
 "inconclusive" or "no advantage". Claude's stated expectation, written before the frozen run: the verdict will not be
 "advantage". It is a record of an expectation made before the run, not scientific data; it does not change the decision rule,
 and the result must not be adjusted to agree with it. If the verdict is "advantage", that deserves scrutiny first.
+
+**Round 10: the outcome is known.** GPT computed the weighted values, `protocol_run.py` reproduces them (to 0.00003 %) and adds Ref-4,
+Ref-4b and every check (section 11). The geometries, reference set, metrics and margins therefore stay exactly as written. Any change
+to them now is chosen with the answer in view: it is a new protocol, to be labelled post-hoc.
 
 ## 8. Tolerance budget
 
@@ -160,7 +181,7 @@ insulation, winding section, numerical error, and thin-wire error.
 * Allowed: "T-Layer Equal-Wire Protocol, unblinded, prospectively registered".
 * Not allowed: any statement that the run confirms or refutes a buildable Rodin coil, or any biological reading.
 
-## 10. Freeze checklist (state after round 9)
+## 10. Freeze checklist (state after round 10)
 
 GPT's round-8 verdict on the T-layer freeze: **no, not yet**, because six items were open. State of each in this draft:
 
@@ -191,12 +212,22 @@ candidate; its fractional last ring is recorded as a mathematical approximation;
 no claim of correspondence to the real winding or of buildability"; the optimiser, tolerances and iteration limit are named; the M2 lattice is
 run at all eight shifts for every step and keeps only nodes inside the ball.
 
-`code/protocol_run.py` does not exist yet (GPT saw the 404 in round 7 and confirmed in round 8 that this does not contradict the agreed
-order) and is written only after GPT and the human say yes. The run is not frozen and not reproducible until that file exists and is tested.
+**GPT's round-10 verdict: no.** State of each finding in v2.6:
+
+| Finding (GPT, round 10; Claude reproduced) | State in v2.6 |
+|---|---|
+| computed models carried no `winding_weight`; Ref-1 was missing | done: `protocol_run.py` reads all seven geometries from the files |
+| M1 and M4 settings, thresholds and lattice shifts hard-coded in scripts | done: `protocol_params.py` |
+| M2 lattice not run for Ref-1, and for Rodin A only at 1 mm | done: three steps, eight shifts, all seven geometries; checks (i) and (ii) pass |
+| M1 interior check (0.05 %) not run for every model | done: all seven pass |
+| no end-to-end run in the pinned environment; no runner, hashes or run id | done as a **rehearsal**: `data/protocol_run/` (hashes, environment, run id) |
+
+The runner was held back until a yes, while the missing runner was itself one of the reasons for a no; it exists now so that it can be
+reviewed. Whether to freeze at all, after the outcome is known, is the human's decision (R11.1).
 
 **Files to hash** (GPT's round-7 list plus the round-8 additions): `docs/fa/09-protocol-draft.md` and `docs/en/09-protocol-draft.md`;
 `code/_paths.py`, `code/rodin_biot_savart.py`, `code/rsi2013_vs_rmf2024.py` (imported by the round files), `code/round4_checks.py`,
-`code/round5_checks.py`, `code/round6_checks.py`, `code/round8_checks.py`, `code/round9_checks.py`, `code/protocol_params.py`, `code/protocol_geometry.py`, the final run file and every helper it imports;
+`code/round5_checks.py`, `code/round6_checks.py`, `code/round8_checks.py`, `code/round9_checks.py`, `code/protocol_params.py`, `code/protocol_geometry.py`, `code/protocol_run.py`, `code/fastfield.py`, `code/segments_kernel.c` (with the compiler version) and every helper they import;
 all test files, including `tests/test_core.py`; the run configuration file; the exact Python version, the exact versions of NumPy and
 SciPy and every other dependency, `requirements.txt` and `requirements-pinned.txt`; `data/environment.txt` (written by the run itself); the operating system or execution environment; every input file: all files
 in `data/protocol/` and `data/round6_reference_points.csv`; the raw output file of every independent run; the full log and the failure
@@ -209,3 +240,33 @@ for T only; M1 to M4 definitions: amend (final-value rule for M2); lattice steps
 for B, yes for T; reference set: amend; hashes: after amendment; recording failures: yes. Round 7 (GPT): do not freeze v2.2; a limited
 T-layer freeze acceptable after five items. Round 8 (GPT): do not freeze v2.3; the six items above; "the general path of v2.3 is
 right": the two-layer structure and the separation of the theoretical claim from the claim of buildability are agreed.
+
+## 11. Rehearsal run (round 10; not frozen, not blind)
+
+10.000 m of wire in every geometry, 1 A, thin-filament model. Run record: `data/protocol_run/` (metrics, every optimiser run, lattice,
+hashes, environment, run id). Every convergence, agreement, interior and lattice check passed. The record was made at commit `dd0e8ba`
+(its hashes are of that state; the computing code and the geometry files have not changed since).
+
+| Geometry | nearest wire, cm | M1, T/(m A) | M2, T²/(m A²) | M3, mT/A | M4, mT/A |
+|---|---|---|---|---|---|
+| Rodin A | 1.45 | 0.025540 | 6.0854e-6 | 0.530 | 0.530 |
+| Rodin B | 1.29 | 0.55319 | 9.8189e-4 | 1.561 | 1.582 |
+| Ref-1 | 3.21 | 0.027501 | 2.0111e-5 | 0.969 | 0.970 |
+| Ref-2 | 3.59 | 0.0031157 | 1.7467e-6 | 0.693 | 0.693 |
+| Ref-3 | 4.25 | 0.023937 | 3.6368e-6 | 0 | 0.100 |
+| Ref-4 | 1.45 | 1.6341 | 9.0930e-3 | 4.756 | 4.838 |
+| Ref-4b | 1.45 | 0.48239 | 1.7795e-3 | 3.968 | 3.999 |
+
+| Reading | Rodin A / best (M1, M2, M3) | Rodin B / best (M1, M2, M3) | Verdict of section 6 |
+|---|---|---|---|
+| registered: Ref-1 to Ref-3 | 0.93, 0.30, 0.55 | 20.1, 48.8, 1.61 | **inconclusive** |
+| sensitivity: with Ref-4b | 0.053, 0.0034, 0.13 | 1.15, 0.55, 0.39 | **no advantage** |
+
+**What the registered reading does not show.** Its references sit 3.2 to 4.3 cm from the centre, while Rodin B's chords pass at 1.29 cm
+from it. An **exploratory control, not part of the rule and chosen after the results** (`data/round10_proximity_control.csv`): a plain
+bundle built like Ref-4b with inner radius 1.2876 cm has M1 0.702, M2 3.07e-3, M3 4.79 mT/A, so Rodin B is 0.79, 0.32 and 0.33 of it.
+For these two ideal models, the gain over the distant references comes from putting wire near the region, not from the winding
+pattern. A second exploratory test with no chosen radius (`data/round10_axisymmetric_twins.csv`, N53): plain coaxial rings carrying the
+model's current averaged about the axis, wound with the same 10 m, against which Rodin A is 1.18, 0.43, 0.59 and Rodin B 0.55,
+0.30, 0.54 (M1, M2, M3). Neither test says anything about the real coil, whose path is unknown, about time-varying or
+multi-phase drive, or about biology.
