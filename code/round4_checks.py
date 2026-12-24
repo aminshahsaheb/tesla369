@@ -238,22 +238,43 @@ def polyline_ab(points):
     return points[:-1], points[1:]
 
 
-def loop_field(P, R, z0, sign=1.0):
-    """Exact field (T/A) of a circular loop of radius R at height z0 (axis z), at points P (Np,3), elliptic integrals."""
+AXIS_SERIES_LIMIT = 1e-3      # rho/R below which the near-axis series replaces the elliptic form
+
+
+def loop_field_broadcast(rho, z, R):
+    """(B_rho / rho, B_z) in T/A of circular loops of radius R at axial offset z; rho, z, R broadcast against each other.
+
+    The textbook elliptic-integral form of B_rho subtracts two nearly equal numbers close to the axis and loses all precision there
+    (round 10: at rho = 1e-11 m it was wrong by a factor of 590 and an optimiser climbed that noise). Below AXIS_SERIES_LIMIT the
+    Taylor series about the axis is used (next term of relative order (rho/R)^4 = 1e-12 at the switch).
+    """
     from scipy.special import ellipe, ellipk
-    x, y, z = P[:, 0], P[:, 1], P[:, 2] - z0
-    rho = np.hypot(x, y)
-    rho_s = np.maximum(rho, 1e-12)
-    al2 = R * R + rho_s ** 2 + z ** 2 - 2 * R * rho_s
-    be2 = R * R + rho_s ** 2 + z ** 2 + 2 * R * rho_s
+    rho, z, R = np.broadcast_arrays(rho, z, R)
+    near = rho < AXIS_SERIES_LIMIT * R
+    rs = np.where(near, AXIS_SERIES_LIMIT * R, rho)                    # safe value where the series is used instead
+    al2 = R * R + rs ** 2 + z ** 2 - 2 * R * rs
+    be2 = R * R + rs ** 2 + z ** 2 + 2 * R * rs
     k2 = 1 - al2 / be2
     K, E = ellipk(k2), ellipe(k2)
     C = MU0 / np.pi
-    bz = C / (2 * np.sqrt(be2)) * (K + (R * R - rho_s ** 2 - z ** 2) / al2 * E)
-    brho = C * z / (2 * rho_s * np.sqrt(be2)) * (-K + (R * R + rho_s ** 2 + z ** 2) / al2 * E)
-    bx = brho * x / rho_s
-    by = brho * y / rho_s
-    return sign * np.column_stack([bx, by, bz])
+    bz = C / (2 * np.sqrt(be2)) * (K + (R * R - rs ** 2 - z ** 2) / al2 * E)
+    q = C * z / (2 * rs * rs * np.sqrt(be2)) * (-K + (R * R + rs ** 2 + z ** 2) / al2 * E)
+    d = R * R + z ** 2
+    c = MU0 * R * R / 2
+    b0 = c * d ** -1.5                                                 # on-axis field and its z derivatives
+    b1 = -3 * c * z * d ** -2.5
+    b2 = 3 * c * (4 * z ** 2 - R * R) * d ** -3.5
+    b3 = 3 * c * z * (15 * R * R - 20 * z ** 2) * d ** -4.5
+    q = np.where(near, -b1 / 2 + rho ** 2 * b3 / 16, q)
+    bz = np.where(near, b0 - rho ** 2 * b2 / 4, bz)
+    return q, bz
+
+
+def loop_field(P, R, z0, sign=1.0):
+    """Exact field (T/A) of a circular loop of radius R at height z0 (axis z), at points P (Np,3); stable on and near the axis."""
+    x, y = P[:, 0], P[:, 1]
+    q, bz = loop_field_broadcast(np.hypot(x, y), P[:, 2] - z0, R)
+    return sign * np.column_stack([q * x, q * y, bz])
 
 
 class LoopPair:

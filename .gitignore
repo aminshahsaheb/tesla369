@@ -7,3 +7,4 @@ venv/
 # Do not commit third-party papers: cite them by DOI instead (see docs/en/01-scope-and-method.md).
 papers/
 *.pdf
+code/_build/

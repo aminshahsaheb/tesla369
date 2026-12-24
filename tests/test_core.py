@@ -30,6 +30,9 @@ import round8_checks as r8  # noqa: E402
 import round9_checks as r9  # noqa: E402
 import protocol_params as pp  # noqa: E402
 from _paths import DATA  # noqa: E402
+import tempfile  # noqa: E402
+import fastfield as ff  # noqa: E402
+import protocol_run as prun  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -558,8 +561,71 @@ class TestRound8(unittest.TestCase):
         self.assertLess(r["interior_spread_pct"], 0.5)
 
 
-if __name__ == "__main__":
-    unittest.main()
+class TestRound10(unittest.TestCase):
+    """GPT's round-10 report (weights and Ref-1 missing from the computed models) and the near-axis defect found while checking it."""
+
+    def test_loop_field_is_accurate_on_and_near_the_axis(self):
+        R, z0 = 0.032125, -0.0160625
+        t = (np.arange(4000) + 0.5) * 2 * np.pi / 4000
+        src = np.column_stack([R * np.cos(t), R * np.sin(t), np.full(len(t), z0)])
+        dl = np.column_stack([-R * np.sin(t), R * np.cos(t), np.zeros(len(t))]) * (2 * np.pi / len(t))
+        for rho in (0.0, 1e-11, 1e-9, 3.2e-5, 3.3e-5, 1e-3, 1e-2):
+            P = np.array([[rho * np.cos(0.7), rho * np.sin(0.7), 0.004]])
+            d = P[0] - src
+            ref = 1e-7 * np.sum(np.cross(dl, d) / np.linalg.norm(d, axis=1)[:, None] ** 3, axis=0)
+            got = r4.loop_field(P, R, z0)[0]
+            np.testing.assert_allclose(got, ref, rtol=0, atol=1e-10 * np.linalg.norm(ref), err_msg=f"rho={rho}")
+
+    def test_optimiser_cannot_climb_axis_noise(self):
+        field = r4.models()["Helmholtz R=3.2125 cm"]
+        pole = float(r4.grad_frobenius(np.array([[0.0, 0.0, 0.01]]), field, 5e-6)[0])
+        found = r9.surface_max_fibonacci(field, 5e-6)
+        self.assertAlmostEqual(found / pole, 1.0, places=6)
+
+    def test_c_kernel_equals_numpy_kernel(self):
+        if ff.KERNEL_NAME != "c":
+            self.skipTest("no C compiler: the numpy kernel is in use")
+        _, a, b = ff.load_model("rodin_a").segments[0]
+        P = np.random.default_rng(1).uniform(-0.0057, 0.0057, (500, 3))
+        np.testing.assert_allclose(ff.segments_sum(P, a, b), r4.field_chunked(P, a, b), rtol=1e-12, atol=1e-18)
+
+    def test_models_carry_sign_and_weight_of_the_files(self):
+        P = np.random.default_rng(2).uniform(-0.0057, 0.0057, (20, 3))
+        w = pg.read_units("rodin_b")[0]["weight"]
+        a, b = r4.polyline_ab(pg.read_units("rodin_b")[0]["P"])
+        np.testing.assert_allclose(ff.load_model("rodin_b")(P), w * r4.field_chunked(P, a, b), rtol=1e-12, atol=1e-18)
+        want = sum(u["sign"] * u["weight"] * r4.loop_field(P, u["radius"], u["z"]) for u in pg.read_units("ref3"))
+        np.testing.assert_allclose(ff.load_model("ref3")(P), want, rtol=1e-12, atol=1e-18)
+        self.assertLess(np.linalg.norm(ff.load_model("ref3")(np.zeros((1, 3)))), 1e-15)
+
+    def test_model_loader_refuses_an_invalid_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "ref1_rings.csv").write_text("ring_id,radius_m,z_m,current_sign,winding_weight\n1,-0.03,0,1,5\n")
+            with self.assertRaises(ValueError):
+                ff.load_model("ref1", Path(d))
+
+    def test_decision_rule_cases(self):
+        def table(a, b):
+            m = {r: {"M1": 1.0, "M2": 1.0, "M3": 1.0} for r in ("ref1", "ref2", "ref3")}
+            m["ref3"]["M3"] = 0.0
+            m["rodin_a"], m["rodin_b"] = (dict(zip(("M1", "M2", "M3"), v)) for v in (a, b))
+            return m
+        win, lose = (1.2, 1.2, 1.0), (0.5, 0.5, 0.5)
+        self.assertEqual(prun.decide(table(win, win))["verdict"], "advantage")
+        self.assertEqual(prun.decide(table(lose, lose))["verdict"], "no advantage")
+        self.assertEqual(prun.decide(table(lose, win))["verdict"], "inconclusive")
+        self.assertEqual(prun.decide(table(win, win), checks_failed=["x"])["verdict"], "inconclusive")
+        split = prun.decide(table((0.5, 1.2, 1.0), (1.2, 0.5, 1.0)))       # the two readings of the sentence differ here
+        self.assertEqual((split["verdict"], split["verdict_other_reading"]), ("inconclusive", "no advantage"))
+
+    def test_protocol_numbers_match_the_draft(self):
+        self.assertEqual(pp.M1_FIB_POINTS, 20000)
+        self.assertEqual(pp.VALID_REFERENCES, ("ref1", "ref2", "ref3"))
+        self.assertEqual((pp.GRADIENT_MARGIN, pp.M3_FLOOR), (1.10, 0.90))
+        for doc in ("en", "fa"):
+            text = (DATA.parent / "docs" / doc / "09-protocol-draft.md").read_text(encoding="utf-8")
+            for needle in ("20000", "0.005", "202601", "1.10"):
+                self.assertIn(needle, text)
 
 
 class TestRound9(unittest.TestCase):
@@ -717,3 +783,7 @@ class TestRound9(unittest.TestCase):
         for r in self._csv("round9_m1_spec_methods.csv"):
             self.assertEqual(r["within_limit"], "True", msg=r["model"])
             self.assertEqual(int(r["sobol_seed"]), 202604)
+
+
+if __name__ == "__main__":
+    unittest.main()

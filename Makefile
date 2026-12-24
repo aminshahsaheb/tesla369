@@ -19,6 +19,7 @@ data:
 	$(PY) code/protocol_geometry.py
 	$(PY) code/round8_checks.py
 	$(PY) code/round9_checks.py
+	$(PY) code/protocol_run.py
 	$(PY) code/rodin_biot_savart.py
 	$(PY) code/biophysics_estimates.py
 
