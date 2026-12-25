@@ -1,0 +1,8 @@
+radius_cm,A_over_twin_M1,A_over_twin_M2,A_over_twin_M3,B_over_twin_M1,B_over_twin_M2,B_over_twin_M3,B_over_bundle_M1,B_over_bundle_M2,B_over_bundle_M3,A_over_best_registered_M1,A_over_best_registered_M2,A_over_best_registered_M3,B_over_best_registered_M1,B_over_best_registered_M2,B_over_best_registered_M3,verdict_registered,A_over_best_with_ref4b_M1,A_over_best_with_ref4b_M2,A_over_best_with_ref4b_M3,B_over_best_with_ref4b_M1,B_over_best_with_ref4b_M2,B_over_best_with_ref4b_M3,verdict_with_ref4b
+0.5,0.5944,0.3533,0.5943,0.5433,0.2952,0.5433,0.3255,0.1117,0.3257,0.3094,0.2484,0.5467,3.9245,9.0742,1.611,inconclusive,0.0347,0.005,0.1335,0.4404,0.1835,0.3934,no advantage
+0.75,0.5944,0.3533,0.5943,0.5433,0.2952,0.5433,0.453,0.159,0.3257,0.4377,0.2546,0.5467,8.0921,15.8769,1.611,inconclusive,0.0346,0.0044,0.1335,0.6401,0.2742,0.3934,no advantage
+0.9,0.613,0.3533,0.5943,0.5437,0.2954,0.5433,0.5973,0.2225,0.3257,0.4795,0.255,0.5467,13.1977,28.6331,1.611,inconclusive,0.0311,0.0034,0.1335,0.8565,0.3849,0.3934,no advantage
+0.95,0.8167,0.3533,0.5943,0.5442,0.2957,0.5433,0.6778,0.2613,0.3257,0.6417,0.2525,0.5467,16.0369,36.637,1.611,inconclusive,0.0391,0.0031,0.1335,0.9772,0.4511,0.3934,no advantage
+1.0,1.1819,0.4281,0.5943,0.5453,0.2963,0.5433,0.7884,0.32,0.3257,0.9287,0.3026,0.5467,20.1149,48.8245,1.611,inconclusive,0.0529,0.0034,0.1335,1.1468,0.5518,0.3934,no advantage
+1.1,2.8323,0.8128,0.5943,0.5536,0.3014,0.5433,1.2299,0.5898,0.3257,2.1883,0.5599,0.5467,37.0119,107.1188,1.611,inconclusive,0.1092,0.0054,0.1335,1.8462,1.0286,0.3934,no advantage
+1.2,7.4464,2.4177,0.5943,0.6131,0.3402,0.5433,3.2361,2.2186,0.3257,5.6025,1.6121,0.5467,120.1551,499.1313,1.611,inconclusive,0.2443,0.0133,0.1335,5.2389,4.1143,0.3934,no advantage

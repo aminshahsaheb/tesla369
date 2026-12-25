@@ -1,0 +1,13 @@
+reading,model,metric,ratio_low,ratio_high,threshold,crosses_threshold
+registered,rodin_a,M1,0.926564,0.929231,1.1,False
+registered,rodin_a,M2,0.302592,0.302613,1.1,False
+registered,rodin_a,M3,0.546659,0.546871,0.9,False
+registered,rodin_b,M1,20.114845,20.114861,1.1,False
+registered,rodin_b,M2,48.824456,48.826604,1.1,False
+registered,rodin_b,M3,1.611031,1.611031,0.9,False
+with_ref4b,rodin_a,M1,0.052824,0.052977,1.1,False
+with_ref4b,rodin_a,M2,0.003420,0.003420,1.1,False
+with_ref4b,rodin_a,M3,0.133505,0.133557,0.9,False
+with_ref4b,rodin_b,M1,1.146770,1.146771,1.1,False
+with_ref4b,rodin_b,M2,0.551768,0.551794,1.1,False
+with_ref4b,rodin_b,M3,0.393446,0.393446,0.9,False

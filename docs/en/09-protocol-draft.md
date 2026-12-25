@@ -263,11 +263,12 @@ for B, yes for T; reference set: amend; hashes: after amendment; recording failu
 T-layer freeze acceptable after five items. Round 8 (GPT): do not freeze v2.3; the six items above; "the general path of v2.3 is
 right": the two-layer structure and the separation of the theoretical claim from the claim of buildability are agreed.
 
-## 11. Rehearsal run (round 10; not frozen, not blind)
+## 11. Rehearsal run (round 10, repeated in round 11; not frozen, not blind)
 
 10.000 m of wire in every geometry, 1 A, thin-filament model. Run record: `data/protocol_run/` (metrics, every optimiser run, lattice,
-hashes, environment, run id). Every convergence, agreement, interior and lattice check passed. The record was made at commit `dd0e8ba`
-(its hashes are of that state; the computing code and the geometry files have not changed since).
+hashes, environment, run id). Every convergence, agreement, interior and lattice check passed. The record was made again in round 11, at commit
+`e03667d` from a clean tree (run id `20261225T053928Z-516a13322c97`; its hashes are of that state). Every output table is byte for
+byte the one of the round 10 record (commit `dd0e8ba`).
 
 | Geometry | nearest wire, cm | M1, T/(m A) | M2, T²/(m A²) | M3, mT/A | M4, mT/A |
 |---|---|---|---|---|---|
@@ -292,3 +293,8 @@ pattern. A second exploratory test with no chosen radius (`data/round10_axisymme
 model's current averaged about the axis, wound with the same 10 m, against which Rodin A is 1.18, 0.43, 0.59 and Rodin B 0.55,
 0.30, 0.54 (M1, M2, M3). Neither test says anything about the real coil, whose path is unknown, about time-varying or
 multi-phase drive, or about biology.
+
+**Radius and packing (round 11; exploratory, not part of the rule; N54).** On balls from 0.5 to 1.2 cm the two verdicts of the table
+above do not change. The ratios themselves do: Rodin A over its own twin on M1 goes from 0.59 to 7.4, and Rodin B passes the near
+bundle above 1 cm. With the six passes of Rodin A side by side 0.5 mm apart instead of on one line, its 1.18 becomes 0.97
+(`data/round11_radius_ratios.csv`, `data/round11_pass_spacing.csv`).

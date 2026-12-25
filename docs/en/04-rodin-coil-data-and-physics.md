@@ -183,6 +183,24 @@ A second exploratory test needs no chosen radius (N53). Average a model's curren
 as plain coaxial rings. The rings give the same field on the axis with 59 % (Rodin A) or 54 % (Rodin B) of the wire, because a
 model's wire also runs round the tube (A) or radially (B), and on average those components make no field in the region (in A the
 field stays inside the tube; in B inward and outward cancel). With equal wire the centre
-field of a model is therefore 0.59 or 0.54 of its twin's. The pattern does one thing in favour: the maximum gradient of Rodin A is
+field of a model is therefore 0.59 or 0.54 of its twin's (what holds for a general path is in 4.10). The pattern does one thing in favour: the maximum gradient of Rodin A is
 18 % above its twin (M2 is 0.43 of it); Rodin B is below its twin on all three. Limits: thin filaments, direct current, a 1 cm sphere, three chosen metrics; the real coil's path is unknown;
 nothing here concerns time-varying or multi-phase drive or biology.
+
+## 4.10 Round 11: what the twin bounds, and what the 18 % depends on
+
+All of this is exploratory, chosen after the results and outside the decision rule (`code/round11_checks.py`).
+
+* **What holds for any path** (N55, `[C]`): the current averaged about an axis gives the same **axial** field at every point of that
+  axis and needs no more wire. So with equal wire the twin is at least as strong as its path in the axial component on the axis. Not in
+  the whole field: a circle tilted by 60° has 1.37 times the centre field of its twin. Both Rodin models have 12-fold symmetry, so on
+  their axis there is only the axial component, and their centre field (M3) cannot exceed their twins'. GPT's comparison of the torus
+  knots T(5,1) and T(5,12) is between two windings, and is right as such: per metre of wire T(5,1), which goes round the tube fewer
+  times, gives 1.67 times the field of T(5,12).
+* **The 18 % of Rodin A on M1** (N54): on balls of 0.5 and 0.75 cm radius Rodin A is 0.59 of its twin, at 1 cm 1.18, at 1.2 cm 7.4.
+  At 1 cm it also depends on how its six passes lie: on one line (the protocol model) 1.18, in a compact 3 x 2 bundle 1.15, side by
+  side 0.5 mm apart 0.97, 1 mm apart 0.59. Rodin B stays below its twin at all seven radii tested.
+* **The proximity bundle** (N52, N54): Rodin B is below it on balls up to 1 cm and above it on M1 at 1.1 and 1.2 cm. "The gain over
+  the distant references comes from where the wire is" is a statement about the 1 cm ball and smaller ones.
+* **The verdict of the rehearsal does not move:** at all seven radii it is inconclusive (with Ref-4b: no advantage), because M3 does
+  not depend on the radius and already settles it.

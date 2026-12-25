@@ -593,7 +593,8 @@ class TestRound9(unittest.TestCase):
         f = d / fname
         rows = list(csv.reader(open(f)))
         rows[row][col] = value
-        csv.writer(open(f, "w", newline="")).writerows(rows)
+        with open(f, "w", newline="") as handle:
+            csv.writer(handle).writerows(rows)
 
     # ---- validation (GPT: ValueError on text, negative radius passed when another weight compensated)
     def test_non_numeric_content_is_a_reported_problem_not_an_exception(self):

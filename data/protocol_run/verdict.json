@@ -1,7 +1,7 @@
 {
   "status": "REHEARSAL, not frozen: no yes from GPT or from the human; values were seen before this run",
-  "run_id": "20261224T021500Z-1caa832db5e0",
-  "commit": "dd0e8ba9b6caf99a9e4391d11909d2cfb8f739a2",
+  "run_id": "20261225T053928Z-516a13322c97",
+  "commit": "e03667dce8650669fb80d0f369f04f71674c0336",
   "uncommitted_changes_in_inputs": false,
   "registered": {
     "verdict": "inconclusive",
@@ -93,5 +93,16 @@
     "overlap of uncertainty intervals",
     "step of the M1 interior lattice (chosen: protocol_params.M1_INTERIOR_LATTICE_M)",
     "point count of the M2 surface sample (chosen: protocol_params.M2_SURFACE_POINTS)"
-  ]
+  ],
+  "outputs_sha256": {
+    "metrics.csv": "8ead48a2a5561f8df302b0b6c742fcee6c11fe96e4c2306431a296f4423785d3",
+    "m1.csv": "4905c5ec227b94d53cf3908dc82b20e4712bc4e38d245b759a2326c0aabb1b9f",
+    "m2_runs.csv": "a10f2e07ef72cbb71d7a65d22198cd7b6cbfe3fa8f91f8a128c487c1ff77cbc5",
+    "m2_sets.csv": "946dc480758fcecbb9e1a0174afe60674ad8d22e541dc785819727d96966d282",
+    "m2_lattice.csv": "4e8fc66839b05756d9d4ae0795c7607020d9b3099d85ca812a5cbd9be96050d4",
+    "m4.csv": "7c7a34e550cbe1665567f8c3024211cbb04fb4e75c0ea82f19c560debc706792",
+    "knot_convergence.csv": "cbab5d8dc8807f88fe50f9573fdafcdfe68b5abe89bd8691ac9a535cb031e67d",
+    "hashes.txt": "ade29de97b3f8f53f52917d889d21aa18048da408d704ed95f986eae514eb0db",
+    "environment.txt": "1e4eada569619ace9a62c1b3e3961af0519372a5f29ff7688120431627461c69"
+  }
 }

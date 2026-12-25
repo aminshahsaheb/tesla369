@@ -6,5 +6,5 @@ numpy 2.5.3
 scipy 1.18.1
 pandas 3.0.5
 matplotlib 3.11.2
-field kernel c
+field kernel c, build 7cad64017d3f2218, library sha256 de4101a19d61deb9d9bb16c8c4342035b98661d4988305d22494a40a8556ccf4
 gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0

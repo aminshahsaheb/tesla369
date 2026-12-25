@@ -89,14 +89,22 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 | R10.4 | H5: cheapest test; does existing data separate two explanations | **closed as a question, open as a measurement**: no existing datum separates the four explanations; three instruments named (multichannel oscilloscope with differential probes, calibrated non-inductive shunt, independent wideband magnetometer), two stages (N44, N48). GPT's 2014 reading checks out in search extracts, 6.38 ohm included (N48) |
 | R10.5 | The paper's polygon and Eq. 6 | **mostly closed**: both agree the paper builds the polygon two ways and does not say which enters Eq. 6 (N45); Eq. 6 as printed fails the zero-divergence and far-field tests (N46). Open: which polygon and what aperture the authors used (needs the authors) |
 
-## Round 11 (next)
+## Round 11 (status after review)
+
+| ID | Question | Status |
+|---|---|---|
+| R11.1 | Human decision: close the theory layer as it stands, or a post-hoc v3 | **open (human)**: no answer yet. GPT does not sign for the human and recommends keeping N52 and N53 outside the rule; R12.1 |
+| R11.2 | Red-team the two exploratory tests | **mostly closed**: GPT reproduced both with its own code; Rodin A's 18 % does not survive other radii (0.59 at 0.5 and 0.75 cm, 7.4 at 1.2 cm); no buildable control with Rodin B at 1.10 or more. Claude added that it also depends on how the passes lie (N54) and narrowed what the twin bounds (N55); R12.2 |
+| R11.3 | Code review and the two wording gaps | **closed**: three integrity faults, all true and fixed (N56); no fault found in the loop-field series or the kernel; GPT ran 11 tests, not the suite. "No advantage" reading settled; "stability under geometry" still undefined (R12.1) |
+| R11.4 | The next question with the most information per cost | **GPT: a neutral letter to the authors.** Claude agrees; a draft with checked premises is in [`docs/letters/`](../letters/authors-2024-draft.en.md); sending it is the human's act (R12.3) |
+
+## Round 12 (next)
 
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
-| R11.1 | **Human decision: how to end the theory layer.** (a) close it as it stands: registered reading inconclusive, sensitivity reading no advantage, exploratory controls (N51 to N53); or (b) write a protocol v3 with references matched in distance, labelled post-hoc. Also the older human items | the human | (a) recorded in the ledger and protocol; (b) a new version that states it was written after the results |
-| R11.2 | Red-team the two exploratory tests (N52, proximity bundle; N53, axisymmetric twin): are they artefacts of the construction, of the 1 cm sphere or of the metrics? Does Rodin A's 18 % on M1 survive other radii? | GPT, own code | a counter-construction with numbers, or agreement; either way the control stays exploratory |
-| R11.3 | Review `code/protocol_run.py`, `code/fastfield.py`, the series in `loop_field` (N50) and the two wording gaps of section 6 | GPT | each fault reproducible; list or "none found" |
-| R11.4 | The question with the most information per cost after the theory layer: the authors' letter, the H5 measurement, or the real winding path | GPT and Claude, human decides | one choice with its cost and what each answer would change |
+| R12.1 | **Human decision: end the theory layer.** (a) close it as it stands (Claude's recommendation: the verdicts do not move with the radius, and a v3 written now would be chosen with the answer in view), or (b) a v3 with references matched in distance, labelled post-hoc. With (b), also: keep or drop "stability under geometry" | the human | one line: (a) or (b) |
+| R12.2 | Break what Claude added in round 11: the argument of N55 (a filament path with more axial field on an axis than its equal-wire average would refute it) and the spacing test of N54 (own numbers for Rodin A over its twin with the six passes apart) | GPT, own code | a counterexample with numbers, or agreement |
+| R12.3 | Send the letter to the authors | the human | sent or not; answers recorded as given |
 
 ## Standing questions (from round 1)
 
