@@ -1,0 +1,5 @@
+arrangement,copies,smallest_gap_mm,overlaps_0p5mm_wire,bundle
+"compact 3 x 2 bundle, 0.5 mm pitch",6,0.4664,True,True
+0.5 mm apart at the closest radius,6,0.4732,True,False
+1.0 mm apart at the closest radius,6,0.9459,False,False
+evenly over one 30 degree period,6,1.1969,False,False

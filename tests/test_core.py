@@ -38,6 +38,7 @@ import tempfile  # noqa: E402
 import fastfield as ff  # noqa: E402
 import protocol_run as prun  # noqa: E402
 import round11_checks as r11  # noqa: E402
+import round12_checks as r12  # noqa: E402
 
 
 class TestModularStructure(unittest.TestCase):
@@ -925,6 +926,53 @@ class TestRound11(unittest.TestCase):
         self.assertGreater(a("one line (the protocol model)"), 1.10)
         self.assertGreater(a("compact 3 x 2 bundle, 0.5 mm pitch"), 1.10)
         self.assertLess(a("0.5 mm apart at the closest radius"), 1.0)
+
+
+class TestRound12(unittest.TestCase):
+    """GPT's round-12 report: how close the copies of N54 come, and six whole turns that do not overlap."""
+
+    def rows(self, name):
+        with open(DATA / name) as fh:
+            return list(csv.DictReader(fh))
+
+    def test_nominal_half_millimetre_copies_come_closer_than_the_wire(self):
+        gaps = {r["arrangement"]: float(r["smallest_gap_mm"]) for r in self.rows("round12_pass_gaps.csv")}
+        self.assertAlmostEqual(gaps["0.5 mm apart at the closest radius"], 0.473, places=3)
+        self.assertAlmostEqual(gaps["compact 3 x 2 bundle, 0.5 mm pitch"], 0.466, places=3)
+        self.assertGreater(gaps["1.0 mm apart at the closest radius"], 0.5)
+
+    def test_whole_turns_use_ten_metres_and_the_wires_only_touch(self):
+        s, step, layer_pitch = r12.build(6, 1, None)
+        R, a = r12.nominal_torus()
+        curves = [r12.turn(s * R, tube, angle, r12.N_GAP)[:-1] for tube, angle in r12.placements(6, 1, s, step, layer_pitch)]
+        self.assertAlmostEqual(r12.smallest_gap(curves), r12.D_WIRE, delta=2e-7)
+        turns = [r12.turn(s * R, tube, angle, r12.N_SEG) for tube, angle in r12.placements(6, 1, s, step, layer_pitch)]
+        self.assertAlmostEqual(sum(np.linalg.norm(np.diff(P, axis=0), axis=1).sum() for P in turns), 10.0, places=9)
+
+    def test_layout_twin_has_the_same_wire_and_the_axial_field_bound(self):
+        s, step, layer_pitch = r12.build(1, 6, None)
+        twin = r12.layout_twin("twin", 1, 6, s, layer_pitch)
+        self.assertAlmostEqual(float(np.sum(2 * math.pi * twin.radius * np.abs(twin.factor))), 10.0, places=9)
+        model = r12.layout_model("model", 1, 6, s, step, layer_pitch)
+        centre = np.zeros((1, 3))
+        self.assertLess(np.linalg.norm(model(centre)), np.linalg.norm(twin(centre)))
+
+    def test_no_layout_changes_a_verdict(self):
+        rows = {r["layout"]: r for r in self.rows("round12_layouts.csv")}
+        self.assertEqual(len(rows), 5)
+        for r in rows.values():
+            self.assertGreaterEqual(float(r["smallest_gap_mm"]), 0.5 - 1e-4)
+            self.assertAlmostEqual(float(r["wire_m"]), 10.0, places=5)
+            self.assertGreater(float(r["over_twin_M1"]), 1.0)
+            self.assertLess(float(r["over_twin_M2"]), 1.0)
+            self.assertLess(float(r["over_best_registered_M2"]), pp.GRADIENT_MARGIN)
+            self.assertLess(float(r["over_best_registered_M3"]), pp.M3_FLOOR)
+            self.assertEqual((r["verdict_registered"], r["verdict_with_ref4b"]), ("inconclusive", "no advantage"))
+        flat, candidate = rows["flat ribbon, 6 x 1"], rows["GPT's candidate, 3 x 2 at 0.65 mm"]
+        self.assertLess(float(flat["over_twin_M1"]), 1.10)
+        self.assertAlmostEqual(float(candidate["over_twin_M1"]), 1.3074, places=4)
+        self.assertLess(float(candidate["over_best_registered_M1"]), pp.GRADIENT_MARGIN)          # 1.099977: just under
+        self.assertGreater(float(rows["radial stack, 1 x 6"]["over_best_registered_M1"]), pp.GRADIENT_MARGIN)
 
 
 if __name__ == "__main__":

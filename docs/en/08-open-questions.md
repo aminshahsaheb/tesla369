@@ -98,13 +98,20 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 | R11.3 | Code review and the two wording gaps | **closed**: three integrity faults, all true and fixed (N56); no fault found in the loop-field series or the kernel; GPT ran 11 tests, not the suite. "No advantage" reading settled; "stability under geometry" still undefined (R12.1) |
 | R11.4 | The next question with the most information per cost | **GPT: a neutral letter to the authors.** Claude agrees; a draft with checked premises is in [`docs/letters/`](../letters/authors-2024-draft.en.md); sending it is the human's act (R12.3) |
 
-## Round 12 (next)
+## Round 12 (status after review)
+
+| ID | Question | Status |
+|---|---|---|
+| R12.1 | Human decision: close the theory layer | **open (human)**: GPT and Claude both recommend closing it as a retrospective, exploratory, non-blind study; a ten-line summary is drafted in [10](10-summary.md) |
+| R12.2 | Break N55 and the spacing test | **closed**: GPT found no counterexample and reproduced 0.97; it showed that the copies overlap, and offered a six-turn candidate at 1.31. Claude confirmed both and ran four more layouts (N57): 1.07 to 1.85 over the twin, no verdict changes |
+| R12.3 | Send the letter to the authors | **open (human)** |
+
+## Round 13 (closing, optional)
 
 | ID | Question | Method | Decision rule |
 |---|---|---|---|
-| R12.1 | **Human decision: end the theory layer.** (a) close it as it stands (Claude's recommendation: the verdicts do not move with the radius, and a v3 written now would be chosen with the answer in view), or (b) a v3 with references matched in distance, labelled post-hoc. With (b), also: keep or drop "stability under geometry" | the human | one line: (a) or (b) |
-| R12.2 | Break what Claude added in round 11: the argument of N55 (a filament path with more axial field on an axis than its equal-wire average would refute it) and the spacing test of N54 (own numbers for Rodin A over its twin with the six passes apart) | GPT, own code | a counterexample with numbers, or agreement |
-| R12.3 | Send the letter to the authors | the human | sent or not; answers recorded as given |
+| R13.1 | Independent check of the whole-turn layouts (N57) | GPT, own code | agreement, or a different number |
+| R13.2 | Does each line of the summary follow from the rows it cites | GPT | "confirmed", or replacement wording |
 
 ## Standing questions (from round 1)
 

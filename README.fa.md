@@ -60,7 +60,7 @@ CITATION.cff, LICENSE, LICENSE-DOCS.md, CONTRIBUTING.md, Makefile, requirements.
 ```bash
 python3 -m pip install -r requirements.txt
 make all          # data, figures, tests
-# or: make test   # tests only (107 checks, about two minutes)
+# or: make test   # tests only (111 checks, about two minutes)
 ```
 
 </div>
@@ -77,6 +77,7 @@ make all          # data, figures, tests
 | [06 روان‌شناسی و متافیزیک](docs/fa/06-psychology-and-metaphysics.md) | کجا ۳-۶-۹ می‌تواند کمک کند و ادعای متافیزیکی چه باید بکند |
 | [07 دفتر شواهد](docs/fa/07-evidence-ledger.md) | همه ادعاها با درجه و وضعیت |
 | [08 پرسش‌های باز](docs/fa/08-open-questions.md) | گام‌های بعدی به ترتیب بازده اطلاعاتی بر هزینه |
+| [10 جمع‌بندی](docs/fa/10-summary.md) | ده خط، هر خط متصل به دفتر شواهد (پیش‌نویس) |
 
 ## روش کار
 

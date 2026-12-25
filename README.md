@@ -55,7 +55,7 @@ CITATION.cff, LICENSE, LICENSE-DOCS.md, CONTRIBUTING.md, Makefile, requirements.
 ```bash
 python3 -m pip install -r requirements.txt
 make all          # data, figures, tests
-# or: make test   # tests only (107 checks, runs in about two minutes)
+# or: make test   # tests only (111 checks, runs in about two minutes)
 ```
 
 ## Documents
@@ -70,6 +70,7 @@ make all          # data, figures, tests
 | [06 Psychology and metaphysics](docs/en/06-psychology-and-metaphysics.md) | where 3-6-9 may help, what a metaphysical claim must do |
 | [07 Evidence ledger](docs/en/07-evidence-ledger.md) | every claim with grade and status |
 | [08 Open questions](docs/en/08-open-questions.md) | next steps, ordered by information per cost |
+| [10 Summary](docs/en/10-summary.md) | ten lines, each tied to the ledger (draft) |
 
 ## How the research is done
 

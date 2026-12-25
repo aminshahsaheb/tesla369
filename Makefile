@@ -22,6 +22,7 @@ data:
 	$(PY) code/protocol_run.py
 	$(PY) code/round10_checks.py
 	OMP_NUM_THREADS=1 $(PY) code/round11_checks.py
+	OMP_NUM_THREADS=1 $(PY) code/round12_checks.py
 	$(PY) code/rodin_biot_savart.py
 	$(PY) code/biophysics_estimates.py
 

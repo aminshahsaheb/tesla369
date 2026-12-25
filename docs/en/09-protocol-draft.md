@@ -297,4 +297,5 @@ multi-phase drive, or about biology.
 **Radius and packing (round 11; exploratory, not part of the rule; N54).** On balls from 0.5 to 1.2 cm the two verdicts of the table
 above do not change. The ratios themselves do: Rodin A over its own twin on M1 goes from 0.59 to 7.4, and Rodin B passes the near
 bundle above 1 cm. With the six passes of Rodin A side by side 0.5 mm apart instead of on one line, its 1.18 becomes 0.97
-(`data/round11_radius_ratios.csv`, `data/round11_pass_spacing.csv`).
+(`data/round11_radius_ratios.csv`, `data/round11_pass_spacing.csv`). Round 12: at that nominal spacing the wires would overlap; six whole
+turns that do not overlap give 1.07 to 1.85 over the twin, and no verdict changes (`data/round12_layouts.csv`, N57).
