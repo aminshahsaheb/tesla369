@@ -902,6 +902,28 @@ class TestRound11(unittest.TestCase):
             rows = list(csv.DictReader(fh))
         self.assertEqual(len(rows), 12)
         self.assertEqual({r["crosses_threshold"] for r in rows}, {"False"})
+        with open(DATA / "round11_radius_ratios.csv") as fh:
+            ratios = list(csv.DictReader(fh))
+        self.assertEqual({r["verdict_registered"] for r in ratios}, {"inconclusive"})
+        self.assertEqual({r["verdict_with_ref4b"] for r in ratios}, {"no advantage"})
+        for r in ratios:                                                   # M3 does not depend on the radius and settles this
+            self.assertLess(float(r["A_over_best_registered_M3"]), pp.M3_FLOOR)
+            self.assertLess(float(r["B_over_best_with_ref4b_M3"]), pp.M3_FLOOR)
+            self.assertLess(max(float(r[f"B_over_twin_{k}"]) for k in ("M1", "M2", "M3")), 0.9)
+
+    def test_passes_turned_apart_keep_the_wire_and_the_centre_field(self):
+        for name, spacing in (("rodin_a", 0.5e-3), ("rodin_a", r11.BUNDLE), ("rodin_b", None)):
+            f, n, _ = r11.spread_model(name, spacing)
+            wire = sum(abs(k) * np.linalg.norm(b - a, axis=1).sum() for k, a, b in f.segments)
+            self.assertAlmostEqual(wire, 10.0, delta=1e-6, msg=(name, spacing))
+            centre = np.linalg.norm(f(np.zeros((1, 3)))[0])
+            self.assertAlmostEqual(centre / np.linalg.norm(ff.load_model(name)(np.zeros((1, 3)))[0]), 1.0, places=3)
+        with open(DATA / "round11_pass_spacing.csv") as fh:
+            rows = {(r["radius_cm"], r["model"], r["arrangement"]): r for r in csv.DictReader(fh)}
+        a = lambda arrangement: float(rows[("1.0", "rodin_a", arrangement)]["over_twin_M1"])
+        self.assertGreater(a("one line (the protocol model)"), 1.10)
+        self.assertGreater(a("compact 3 x 2 bundle, 0.5 mm pitch"), 1.10)
+        self.assertLess(a("0.5 mm apart at the closest radius"), 1.0)
 
 
 if __name__ == "__main__":

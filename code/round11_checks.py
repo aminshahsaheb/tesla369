@@ -9,7 +9,7 @@
 
 4. Not asked by GPT: the geometry files put all passes of a model on one line (winding_weight). Turn the passes apart and repeat.
 
-    python3 code/round11_checks.py        # about 12 minutes on two cores; run after protocol_run.py
+    OMP_NUM_THREADS=1 python3 code/round11_checks.py    # about 15 minutes on two cores; run after protocol_run.py
 """
 import csv
 import math
@@ -83,7 +83,7 @@ def sweep_job(job):
     wire = ""
     if name.startswith("rodin_"):
         wire = round(float(min_distance(read_units(name)[0]["P"], top)[0]) * 1e3, 3)
-    return dict(radius_cm=radius * 100, model=name, M1=m1, M2=max(by_seed), M3=float(np.linalg.norm(f(np.zeros((1, 3)))[0])),
+    return dict(radius_cm=round(radius * 100, 2), model=name, M1=m1, M2=max(by_seed), M3=float(np.linalg.norm(f(np.zeros((1, 3)))[0])),
                 M2_seed_spread_pct=100 * (max(by_seed) - min(by_seed)) / max(by_seed), M2_runs_not_success=failed,
                 M1_polar_angle_deg=round(math.degrees(math.acos(float(np.clip(top[2] / radius, -1, 1)))), 2),
                 M1_point_to_wire_mm=wire)
@@ -217,28 +217,36 @@ def spread_model(name, spacing_m):
 
 
 def spread_job(job):
-    name, label, spacing = job
+    name, label, spacing, radius = job
     f, n, step = spread_model(name, spacing)
-    m1 = surface_max_fibonacci(f, STEP_M, n_points=pp.M1_FIB_POINTS, n_refine=pp.M1_N_REFINE)
-    best, failed = multistart_on_ball(f, R_BALL)
-    return dict(model=name, passes=n, arrangement=label, turn_between_passes_deg=round(step, 4), M1=m1, M2=max(best),
-                M3=float(np.linalg.norm(f(np.zeros((1, 3)))[0])), M2_runs_not_success=failed)
+    m1 = surface_max_fibonacci(f, STEP_M, n_points=pp.M1_FIB_POINTS, n_refine=pp.M1_N_REFINE, radius=radius)
+    best, failed = multistart_on_ball(f, radius)
+    return dict(radius_cm=round(radius * 100, 2), model=name, passes=n, arrangement=label, turn_between_passes_deg=round(step, 4),
+                M1=m1, M2=max(best), M3=float(np.linalg.norm(f(np.zeros((1, 3)))[0])), M2_runs_not_success=failed)
+
+
+def spread_jobs():
+    """Every arrangement on the protocol ball, and the 0.5 mm one on two larger balls."""
+    jobs = [(name, label, s, R_BALL) for name in pp.MODELS for label, s in SPACINGS if not (s == BUNDLE and name != "rodin_a")]
+    return jobs + [(name, label, s, radius) for radius in (0.011, 0.012) for name in pp.MODELS
+                   for label, s in SPACINGS if s == 0.5e-3]
 
 
 def spread_rows(processes=2):
-    jobs = [(name, label, s) for name in pp.MODELS for label, s in SPACINGS if not (s == BUNDLE and name != "rodin_a")]
+    jobs = spread_jobs()
     with Pool(processes) as pool:
         rows = pool.map(spread_job, jobs, chunksize=1)
-    twins = {name: sweep_job(("twin_" + name[-1], R_BALL)) for name in pp.MODELS}
+        keys = list(dict.fromkeys(("twin_" + name[-1], radius) for name, _, _, radius in jobs))
+        twins = {(t["model"], t["radius_cm"]): t for t in pool.map(sweep_job, keys, chunksize=1)}
     _, record = read_run_record()
-    best = {(label, k): max(float(record[r][c]) for r in refs)
-            for label, refs in (("registered", pp.VALID_REFERENCES), ("with_ref4b", pp.VALID_REFERENCES + (pp.SENSITIVITY_REFERENCE,)))
-            for k, c in (("M1", "M1_T_per_m_per_A"), ("M2", "M2_T2_per_m_per_A2"))}
     for r in rows:
-        for k in ("M1", "M2"):
-            r[f"over_twin_{k}"] = round(r[k] / twins[r["model"]][k], 4)
-            for label in ("registered", "with_ref4b"):
-                r[f"over_best_{label}_{k}"] = round(r[k] / best[(label, k)], 4)
+        twin = twins[("twin_" + r["model"][-1], r["radius_cm"])]
+        for k, c in (("M1", "M1_T_per_m_per_A"), ("M2", "M2_T2_per_m_per_A2")):
+            r[f"over_twin_{k}"] = round(r[k] / twin[k], 4)
+            for label, refs in (("registered", pp.VALID_REFERENCES),
+                                ("with_ref4b", pp.VALID_REFERENCES + (pp.SENSITIVITY_REFERENCE,))):
+                on_record = r["radius_cm"] == 100 * R_BALL          # the record holds the references on the protocol ball only
+                r[f"over_best_{label}_{k}"] = round(r[k] / max(float(record[x][c]) for x in refs), 4) if on_record else ""
         for k in ("M1", "M2", "M3"):
             r[k] = f"{r[k]:.9e}"
     return rows
@@ -298,7 +306,7 @@ def main():
     spread = spread_rows()
     write_csv(DATA / "round11_pass_spacing.csv", spread)
     for r in spread:
-        print(r["model"], "|", r["arrangement"], "| over twin M1", r["over_twin_M1"], "M2", r["over_twin_M2"],
+        print(r["radius_cm"], r["model"], "|", r["arrangement"], "| over twin M1", r["over_twin_M1"], "M2", r["over_twin_M2"],
               "| over best with Ref-4b M1", r["over_best_with_ref4b_M1"])
     rows, worst = radius_sweep()
     print(f"1 cm row against the run record: largest relative difference {worst:.1e}")
