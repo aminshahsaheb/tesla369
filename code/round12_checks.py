@@ -7,11 +7,13 @@ GPT found that the "0.5 mm side by side" copies of round 11 (N54) come closer th
 2. six whole turns of T(5,12), 10 m in all, as rectangular bundles (columns x layers = 6x1, 3x2, 2x3, 1x6) whose 0.5 mm wires
    touch and do not overlap;
 3. GPT's 3 x 2 candidate, rebuilt here;
-each against its own twin and against the references, with M1 by the protocol's rule, M2 and M3.
+each against its own twin and against the references, with M1 by the protocol's rule, M2 and M3;
+4. (round 13) M1 of each layout again with 4800 and 9600 segments per turn. The 2400 of the geometry file read M1 about 0.1 % low,
+   which is more than the distance of GPT's candidate from the 1.10 margin.
 
 A layout here is six closed loops. Series joints, leads and insulation tolerance are not modelled.
 
-    OMP_NUM_THREADS=1 python3 code/round12_checks.py    # about ten minutes on two cores; run after protocol_run.py
+    OMP_NUM_THREADS=1 python3 code/round12_checks.py    # about twenty minutes on two cores; run after protocol_run.py
 """
 import math
 from multiprocessing import Pool
@@ -35,6 +37,7 @@ N_TURNS = 6                 # whole turns; Rodin A's equal-wire weight is 5.89, 
 D_WIRE = 0.5e-3             # outer diameter assumed for the wire
 WIRE_M = 10.0
 N_SEG = 2400                # segments per turn, as in the geometry file
+SEGMENT_LADDER = (2400, 4800, 9600)
 N_GAP = 100_000             # points per turn for the distance search
 GPT_PITCH = 0.65e-3
 LAYOUTS = (("flat ribbon, 6 x 1", 6, 1, None), ("bundle 3 x 2", 3, 2, None), ("bundle 2 x 3", 2, 3, None),
@@ -57,13 +60,13 @@ def offsets(count, pitch):
     return (np.arange(count) - (count - 1) / 2) * pitch
 
 
-def whole_turn_scale(layers, layer_pitch):
+def whole_turn_scale(layers, layer_pitch, n_seg=N_SEG):
     """Uniform scale of (R, a) at which six whole turns use exactly 10 m; the layer offsets are not scaled."""
     R, a = nominal_torus()
     columns = N_TURNS // layers
 
     def excess(s):
-        return columns * sum(float(np.linalg.norm(np.diff(turn(s * R, s * a + h, 0.0, N_SEG), axis=0), axis=1).sum())
+        return columns * sum(float(np.linalg.norm(np.diff(turn(s * R, s * a + h, 0.0, n_seg), axis=0), axis=1).sum())
                              for h in offsets(layers, layer_pitch)) - WIRE_M
     return brentq(excess, 0.8, 1.2, xtol=1e-13)
 
@@ -74,12 +77,12 @@ def smallest_gap(curves):
     return float(min(trees[i].query(curves[j])[0].min() for i in range(len(curves)) for j in range(i + 1, len(curves))))
 
 
-def build(columns, layers, pitch):
+def build(columns, layers, pitch, n_seg=N_SEG):
     """(scale, column angle step, layer pitch). With pitch None the wires touch: the layers are D_WIRE apart and the column angle
     is solved on the layer that comes closest to the axis. With a pitch, GPT's rule: pitch / (closest radius of the winding)."""
     R, a = nominal_torus()
     layer_pitch = pitch or D_WIRE
-    s = whole_turn_scale(layers, layer_pitch)
+    s = whole_turn_scale(layers, layer_pitch, n_seg)
     outer = s * a + offsets(layers, layer_pitch).max()
     if columns == 1:
         return s, 0.0, layer_pitch
@@ -97,10 +100,10 @@ def placements(columns, layers, s, step, layer_pitch):
     return [(s * a + h, k) for h in offsets(layers, layer_pitch) for k in offsets(columns, step)]
 
 
-def layout_model(name, columns, layers, s, step, layer_pitch):
+def layout_model(name, columns, layers, s, step, layer_pitch, n_seg=N_SEG):
     R, _ = nominal_torus()
     sign = read_units("rodin_a")[0]["sign"]
-    return Model(name, [dict(kind="paths", sign=sign, weight=1.0, P=np.ascontiguousarray(turn(s * R, tube, angle, N_SEG)))
+    return Model(name, [dict(kind="paths", sign=sign, weight=1.0, P=np.ascontiguousarray(turn(s * R, tube, angle, n_seg)))
                         for tube, angle in placements(columns, layers, s, step, layer_pitch)])
 
 
@@ -117,7 +120,7 @@ def layout_twin(name, columns, layers, s, layer_pitch, n_a=240):
 
 
 def metrics_of(f):
-    m1 = surface_max_fibonacci(f, STEP_M, n_points=pp.M1_FIB_POINTS, n_refine=pp.M1_N_REFINE, radius=R_BALL)
+    m1 = surface_m1(f)
     best, failed = multistart_on_ball(f, R_BALL)
     return dict(M1=m1, M2=max(best), M3=float(np.linalg.norm(f(np.zeros((1, 3)))[0]))), failed
 
@@ -164,6 +167,28 @@ def layout_rows(processes=2):
     return rows
 
 
+def surface_m1(f):
+    return surface_max_fibonacci(f, STEP_M, n_points=pp.M1_FIB_POINTS, n_refine=pp.M1_N_REFINE, radius=R_BALL)
+
+
+def convergence_job(job):
+    (label, columns, layers, pitch), n_seg = job
+    s, step, layer_pitch = build(columns, layers, pitch, n_seg)          # ten metres on the same polyline
+    return dict(layout=label, segments_per_turn=n_seg, scale=s,
+                M1=surface_m1(layout_model(label, columns, layers, s, step, layer_pitch, n_seg)),
+                twin_M1=surface_m1(layout_twin(label, columns, layers, s, layer_pitch)))
+
+
+def convergence_rows(processes=2):
+    with Pool(processes) as pool:
+        rows = pool.map(convergence_job, [(layout, n) for layout in LAYOUTS for n in SEGMENT_LADDER], chunksize=1)
+    _, record = read_run_record()
+    best = max(float(record[x]["M1_T_per_m_per_A"]) for x in pp.VALID_REFERENCES)        # plain loops: no polyline error
+    return [dict(layout=r["layout"], segments_per_turn=r["segments_per_turn"], scale=round(r["scale"], 8),
+                 M1=f"{r['M1']:.9e}", twin_M1=f"{r['twin_M1']:.9e}", over_twin_M1=round(r["M1"] / r["twin_M1"], 6),
+                 over_best_registered_M1=round(r["M1"] / best, 6)) for r in rows]
+
+
 def gap_rows():
     """Smallest centreline distance of the round-11 arrangements of Rodin A's passes."""
     rows = []
@@ -195,6 +220,10 @@ def main():
               f"M1 {r['over_twin_M1']} M2 {r['over_twin_M2']} M3 {r['over_twin_M3']} | over best M1 {r['over_best_registered_M1']} "
               f"M2 {r['over_best_registered_M2']} M3 {r['over_best_registered_M3']} | {r['verdict_registered']} | "
               f"{r['verdict_with_ref4b']}")
+    ladder = convergence_rows()
+    write_csv(DATA / "round12_convergence.csv", ladder)
+    for r in ladder:
+        print(r["layout"], r["segments_per_turn"], "| over twin M1", r["over_twin_M1"], "| over best M1", r["over_best_registered_M1"])
 
 
 if __name__ == "__main__":

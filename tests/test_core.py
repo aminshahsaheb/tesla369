@@ -8,6 +8,7 @@ silently changes a published number fails here.
 """
 import csv
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -971,8 +972,30 @@ class TestRound12(unittest.TestCase):
         flat, candidate = rows["flat ribbon, 6 x 1"], rows["GPT's candidate, 3 x 2 at 0.65 mm"]
         self.assertLess(float(flat["over_twin_M1"]), 1.10)
         self.assertAlmostEqual(float(candidate["over_twin_M1"]), 1.3074, places=4)
-        self.assertLess(float(candidate["over_best_registered_M1"]), pp.GRADIENT_MARGIN)          # 1.099977: just under
+        self.assertLess(float(candidate["over_best_registered_M1"]), pp.GRADIENT_MARGIN)          # at 2400 segments only, see below
         self.assertGreater(float(rows["radial stack, 1 x 6"]["over_best_registered_M1"]), pp.GRADIENT_MARGIN)
+
+    def test_finer_segments_raise_M1_and_only_the_candidate_crosses_the_margin(self):
+        ladder = {}
+        for r in self.rows("round12_convergence.csv"):
+            ladder.setdefault(r["layout"], []).append(float(r["over_best_registered_M1"]))
+        self.assertEqual(len(ladder), 5)
+        for name, (a, b, c) in ladder.items():
+            self.assertLess(a, b)
+            self.assertLess(b, c)
+            self.assertLess(c - b, 0.35 * (b - a))                                  # second order: about a quarter
+            self.assertEqual(a < pp.GRADIENT_MARGIN <= c, name.startswith("GPT"), name)
+
+    def test_summary_cites_only_rows_that_exist_in_the_ledger(self):
+        for lang in ("en", "fa"):
+            docs = DATA.parent / "docs" / lang
+            ledger = set(re.findall(r"^\| ([A-Z]+\d+) \|", (docs / "07-evidence-ledger.md").read_text(encoding="utf-8"), re.M))
+            summary = (docs / "10-summary.md").read_text(encoding="utf-8")
+            lines = re.findall(r"^\d+\. .*\[([A-Z]\d+(?:, [A-Z]\d+)*)\]\s*$", summary, re.M)
+            self.assertEqual(len(lines), 10, lang)
+            for cited in lines:
+                for row in cited.split(", "):
+                    self.assertIn(row, ledger, (lang, row))
 
 
 if __name__ == "__main__":

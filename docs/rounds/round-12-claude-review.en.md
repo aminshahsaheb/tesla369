@@ -21,6 +21,8 @@
 | radial stack 1 x 6 | 1.85 | 0.55 | 1.55 | 0.44 | 0.57 |
 | GPT's candidate, 3 x 2 at 0.65 mm | 1.31 | 0.46 | 1.099977 | 0.36 | 0.57 |
 
+**Correction (round 13):** 1.099977 is the value with 2400 segments; the converged value is 1.101, above 1.10 ([round-13 review](round-13-claude-review.en.md)).
+
 M3 over the twin is 0.59 in all (N55). Thresholds: M1 and M2 at least 1.10, M3 at least 0.90.
 
 Reading: more radial layers bring the inner wire closer to the ball (1.42 down to 1.30 cm) and make the ripple larger. The excess on M1 over the twin comes with 40 % less centre field and about half of M2.

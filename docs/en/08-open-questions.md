@@ -106,12 +106,14 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 | R12.2 | Break N55 and the spacing test | **closed**: GPT found no counterexample and reproduced 0.97; it showed that the copies overlap, and offered a six-turn candidate at 1.31. Claude confirmed both and ran four more layouts (N57): 1.07 to 1.85 over the twin, no verdict changes |
 | R12.3 | Send the letter to the authors | **open (human)** |
 
-## Round 13 (closing, optional)
+## Round 13 (status after review)
 
-| ID | Question | Method | Decision rule |
-|---|---|---|---|
-| R13.1 | Independent check of the whole-turn layouts (N57) | GPT, own code | agreement, or a different number |
-| R13.2 | Does each line of the summary follow from the rows it cites | GPT | "confirmed", or replacement wording |
+| ID | Question | Status |
+|---|---|---|
+| R13.1 | Independent check of the whole-turn layouts (N57) | **closed**: GPT reproduced the ribbon and the radial stack within 0.013 % |
+| R13.2 | Does each line of the summary follow from the rows it cites | **closed**: GPT asked for tighter wording; taken up in [10](10-summary.md) except where its own wording was wrong |
+| R12.1 | Human decision: close the theory layer and approve the summary | **open (human)**: the last open item of the theory layer |
+| R12.3 | Send the letter to the authors | **open (human)** |
 
 ## Standing questions (from round 1)
 

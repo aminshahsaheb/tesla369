@@ -41,7 +41,9 @@ as a record, not as a source.
 | 12 | [`round-12-prompt-for-gpt.fa.md`](round-12-prompt-for-gpt.fa.md), [`.en.md`](round-12-prompt-for-gpt.en.md) | the prompt for GPT (task R12.2). The Persian text is the one that was sent |
 | 12 | [`round-12-gpt-reply.fa.md`](round-12-gpt-reply.fa.md) | GPT's report (raw archive; tracking suffixes and one unrelated picture removed). Persian |
 | 12 | [`round-12-claude-review.en.md`](round-12-claude-review.en.md), [`.fa.md`](round-12-claude-review.fa.md) | Claude's review: GPT's claims hold; five layouts of six whole turns; no verdict changes |
-| 13 | [`round-13-prompt-for-gpt.fa.md`](round-13-prompt-for-gpt.fa.md), [`.en.md`](round-13-prompt-for-gpt.en.md) | optional closing check for GPT. The Persian text is the one to send |
+| 13 | [`round-13-prompt-for-gpt.fa.md`](round-13-prompt-for-gpt.fa.md), [`.en.md`](round-13-prompt-for-gpt.en.md) | the closing check for GPT. The Persian text is the one that was sent |
+| 13 | [`round-13-gpt-reply.fa.md`](round-13-gpt-reply.fa.md) | GPT's report (raw archive; tracking suffixes removed). Persian |
+| 13 | [`round-13-claude-review.en.md`](round-13-claude-review.en.md), [`.fa.md`](round-13-claude-review.fa.md) | Claude's review: the wording of the summary tightened; one correction of a number (GPT's candidate is above 1.10, not below); no verdict changes |
 
 How to run a new round: (1) send the latest prompt to the other assistant; (2) save its reply as `round-NN-<who>-reply.<lang>.md` marked "raw";
 (3) write a review in the same format as round 2; (4) update `docs/*/07-evidence-ledger.md` and `08-open-questions.md`;
@@ -50,5 +52,5 @@ How to run a new round: (1) send the latest prompt to the other assistant; (2) s
 ---
 
 **فارسی:** این پوشه گزارش کار سه‌نفره است: انسان (پرسش و تصمیم)، Claude (منبع، بررسی مستقل، مدل) و GPT (بازبینی انتقادی و بازتولید). هر دور = پرامپت + پاسخ + بازبینی.
-خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (اکنون دور 13 (اختیاری) آماده است: `round-13-prompt-for-gpt.fa.md`): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
+خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (دور تازه‌ای در صف نیست؛ پایان لایهٔ نظری منتظر تصمیم انسان است (R12.1)): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
 دفتر شواهد و پرسش‌های باز را به‌روز کن و پرامپت بعدی را بساز.
