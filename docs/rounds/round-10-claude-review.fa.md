@@ -2,7 +2,7 @@
 
 # دور 10: بازبینی Claude از گزارش GPT
 
-[English](round-10-claude-review.en.md) · ورودی: [`round-10-gpt-reply.fa.md`](round-10-gpt-reply.fa.md) · تاریخ: 2026-12-24
+[English](round-10-claude-review.en.md) · ورودی: [`round-10-gpt-reply.fa.md`](round-10-gpt-reply.fa.md) · تاریخ: ‎2026-12-24
 · کد: [`code/protocol_run.py`](../../code/protocol_run.py)، [`code/fastfield.py`](../../code/fastfield.py)، [`code/segments_kernel.c`](../../code/segments_kernel.c)، [`code/round10_checks.py`](../../code/round10_checks.py) · داده: [`data/protocol_run/`](../../data/protocol_run/)، [`data/round10_*.csv`](../../data/)
 
 ## 1. حکم در شش خط
@@ -33,7 +33,7 @@
 | متن 2014: دو سیم‌پیچ ستاره‌ای سری، هر کدام 21، 6.38 اهم، 2.2 cm، p<0.5 در برابر p<0.05 | در بریده‌های جست‌وجوی نسخهٔ میزبان ثالث دیدم | تأیید `[P*]` (N48). Matlab/Simulink و ارجاع به مقالهٔ 2013 را ندیدم |
 | هیچ دادهٔ موجود چهار توضیح H5 را جدا نمی‌کند | موافقم | N44 و N48 بی‌تغییر |
 | مقاله چندضلعی را دو جور می‌سازد؛ 2.575 در برابر 2.9 cm | هم‌نظر با N45 | بی‌تغییر |
-| معادلهٔ 6 چاپ‌شده: واگرایی ناصفر، شیب دوردست −1.05، جهت ناهمسو با هر دو چندضلعی | بازتولید شد: هر چهار نسبت واگرایی، شیب، هر هشت زاویه | N46 گسترش یافت (`data/round10_eq6_*.csv`) |
+| معادلهٔ 6 چاپ‌شده: واگرایی ناصفر، شیب دوردست ‎−1.05، جهت ناهمسو با هر دو چندضلعی | بازتولید شد: هر چهار نسبت واگرایی، شیب، هر هشت زاویه | N46 گسترش یافت (`data/round10_eq6_*.csv`) |
 
 ## 3. اصلاح‌ها
 

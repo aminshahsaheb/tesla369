@@ -7,6 +7,9 @@ takes the story apart into separate claims (mathematics, history, electromagneti
 evidence for each, reproduces every number it can with open code, and records what remains unknown. It is a worked audit, not a
 promotion: the working assumption is that no claim is true until its own layer supports it.
 
+**Status: theory layer closed (2026-12-26).** The answer is the [ten-line summary](docs/en/10-summary.md); the
+[closing record](docs/en/11-closing.md) says what was checked and what would reopen the question.
+
 ![Evidence chain from number theory to biology](figures/fig08_evidence_chain.png)
 
 ## What we found so far
@@ -17,9 +20,9 @@ promotion: the working assumption is that no claim is true until its own layer s
 | History | Tesla's own text (*My Inventions*) describes a compulsion to count in threes. The famous "key to the universe" quotation has no primary source; the oldest dated trace found is a 2009 blog post | `[P]`, `[S]` |
 | Electrical engineering | "Three phases is the minimum for constant power" is false: balanced two-phase at 90 degrees is constant too | `[C]` |
 | Coil geometry | The field at the centre of a toroidal winding depends only on the number of circuits around the axis, never on the numerology of the other winding number | `[T]` toy model |
-| Equal wire, two hypothetical Rodin models | With 10 m of wire each, the written rule reads **inconclusive** against distant reference coils, and **no advantage** once a plain bundle at a comparable distance is added. Plain rings carrying each model's averaged current give more centre field with the same wire (the models reach 59 % and 54 %); the one gain found is an 18 % higher maximum gradient in one model. Ideal thin filaments; the real winding path is unknown; protocol not frozen, outcome not blind | `[C]` |
-| Published data | The 2024 Table II experimental field values equal the 2013 Table I values at 3 of 3 matched rows; the 2024 paper gives no frequency and does not cite the 2013 paper. The theory columns differ. Most parsimonious reading: reuse, **unproven**; the right step is to ask the authors | `[N]` `[C]` |
-| Physics of coupling | At 1-4 mT every direct coupling path to a cell is orders of magnitude below thermal noise; coil heating (17.5 W at 1.6 A) is a real confounder | `[C]` |
+| Equal wire, two hypothetical Rodin models | With 10 m of wire each, the written rule reads **inconclusive** against distant reference coils, and **no advantage** once a plain bundle at a comparable distance is added. Plain rings carrying each model's averaged current give more centre field with the same wire (the models reach 59 % and 54 %). One model exceeds its own rings on the largest gradient of B only for some region sizes and winding cross-sections (0.59 to 7.4 times over ball radii of 0.5 to 1.2 cm; 1.07 to 1.85 for five six-turn layouts at 1 cm, where its other two metrics stay lower). Ideal thin filaments; the real winding path is unknown; protocol not frozen, outcome not blind | `[C]` |
+| Published data | The 2024 Table II experimental field values equal the 2013 Table I values at 3 of 3 matched rows; the 2024 paper gives no frequency and does not cite the 2013 paper. The theory columns differ. Most parsimonious reading: reuse, **unproven**; the same device measured again or a shared data file are not excluded, and no one is accused. The right step is to ask the authors | `[N]` `[C]` |
+| Physics of coupling | At 1-4 mT each direct coupling path to a cell that was estimated here is orders of magnitude below thermal noise (radical pairs were not estimated); coil heating (17.5 W at 1.6 A) is a real confounder | `[C]` |
 | Biology | One research network, mixed results, no independent replication, no field-only vs gadolinium control in the earliest study | `[S]` |
 | Psychology | Goal setting and if-then plans have real, modest effects; nothing shows the numbers 3-6-9 matter | `[S]` |
 
@@ -34,14 +37,14 @@ Details, sources and caveats: [`docs/en/07-evidence-ledger.md`](docs/en/07-evide
 * It separates claims that internet material blends together, and shows for each one what would change our mind.
 * Every number is reproducible: scripts in [`code/`](code/), outputs in [`data/`](data/), tests in [`tests/`](tests/).
 * It records negative and open results honestly ("searched X in Y, not found"), and corrections to its own earlier errors.
-* It is, as far as we know, one of few bilingual (English/Persian) sources that treat the topic critically.
+* It is written in two languages (English and Persian), and a test checks that the two carry the same numbers.
 
 ## Repository layout
 
 ```
 README.md, README.fa.md     overview (English, Persian)
-docs/en/, docs/fa/          ten mirrored documents (scope, mathematics, Tesla, coil data and physics, biology,
-                            psychology and metaphysics, evidence ledger, open questions, protocol draft)
+docs/en/, docs/fa/          eleven mirrored documents (scope, mathematics, Tesla, coil data and physics, biology, psychology
+                            and metaphysics, evidence ledger, open questions, protocol draft, summary, closing record)
 docs/rounds/                the research log: prompts, replies, reviews (human + Claude + GPT)
 code/                       Python scripts; code/README.md explains each
 data/                       generated tables and their provenance (data/README.md)
@@ -55,7 +58,7 @@ CITATION.cff, LICENSE, LICENSE-DOCS.md, CONTRIBUTING.md, Makefile, requirements.
 ```bash
 python3 -m pip install -r requirements.txt
 make all          # data, figures, tests
-# or: make test   # tests only (113 checks, runs in about two minutes)
+# or: make test   # tests only (117 checks, runs in about two minutes)
 ```
 
 ## Documents
@@ -70,7 +73,9 @@ make all          # data, figures, tests
 | [06 Psychology and metaphysics](docs/en/06-psychology-and-metaphysics.md) | where 3-6-9 may help, what a metaphysical claim must do |
 | [07 Evidence ledger](docs/en/07-evidence-ledger.md) | every claim with grade and status |
 | [08 Open questions](docs/en/08-open-questions.md) | next steps, ordered by information per cost |
-| [10 Summary](docs/en/10-summary.md) | ten lines, each tied to the ledger (draft) |
+| [09 Protocol draft](docs/en/09-protocol-draft.md) | the fair-comparison protocol and its rehearsal run; closed without a freeze |
+| [10 Summary](docs/en/10-summary.md) | ten lines, each tied to the ledger |
+| [11 Closing record](docs/en/11-closing.md) | the decision, the final checks, what would reopen the question, how work goes on |
 
 ## How the research is done
 
@@ -82,7 +87,7 @@ not as an authority, and check numbers against the original papers (DOIs are giv
 
 ## Limits
 
-Some primary sources were read through text extraction (`[P*]`); the full texts of the 2014-2022 cell studies have not been read; the film that
+The real winding was not reconstructed and no experiment was run. Some primary sources were read through text extraction (`[P*]`); the full texts of the 2014-2022 cell studies have not been read; the film that
 started the project has not been named; the patent and the `kronspice` study are unverified. See [`docs/en/01-scope-and-method.md`](docs/en/01-scope-and-method.md).
 
 ## Contributing, licence, citation

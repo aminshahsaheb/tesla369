@@ -2,6 +2,22 @@
 
 Ordered by information gained per unit cost. "Decision rule" says what result would change the ledger.
 
+## Closing status (2026-12-26)
+
+The sections below record each round as it stood then. The final state is this one.
+
+* **R12.1 closed:** the owner closed the theory layer. [10](10-summary.md) is the answer to Q7.2.
+* **R12.3 open:** whether to send the letter to the authors is the owner's decision.
+* Everything else that reads "open" below is **parked, not answered**:
+
+| What it needs | Parked questions |
+|---|---|
+| an answer from the authors | R3.3 and R4.4 (theory and simulation columns), R4.5 (one device or two), R10.5 (which polygon, which aperture) |
+| the real coil or instruments | R3.5, R5.3, R6.4 and R9.4 (H5), R8.5, Q3.2 for a buildable coil, Q3.4, Q3.5, Q5.1 |
+| a biological laboratory | Q4.3, Q4.5, Q5.2 |
+| sources not obtained | R3.2 (publisher PDF of the 2013 paper), R3.8 (kronspice Rodin example), R3.9 and R4.6 (patent record), R3.10 (the film), Q2.1, Q2.2 |
+| work not done | Q1.3, Q1.4, Q5.3, Q6.1, Q6.2 (no separate bias audit; [11](11-closing.md) lists the errors found), Q7.1 (no separate ranked matrix; the ledger stands in its place) |
+
 ## Round 3 (status after review)
 
 | ID | Question | Status |
@@ -112,7 +128,7 @@ Ordered by information gained per unit cost. "Decision rule" says what result wo
 |---|---|---|
 | R13.1 | Independent check of the whole-turn layouts (N57) | **closed**: GPT reproduced the ribbon and the radial stack within 0.013 % |
 | R13.2 | Does each line of the summary follow from the rows it cites | **closed**: GPT asked for tighter wording; taken up in [10](10-summary.md) except where its own wording was wrong |
-| R12.1 | Human decision: close the theory layer and approve the summary | **open (human)**: the last open item of the theory layer |
+| R12.1 | Human decision: close the theory layer and approve the summary | **closed (2026-12-26)**: the owner closed it |
 | R12.3 | Send the letter to the authors | **open (human)** |
 
 ## Standing questions (from round 1)

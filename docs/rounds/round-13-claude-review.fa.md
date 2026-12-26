@@ -2,7 +2,7 @@
 
 # دور 13: بازبینی Claude از گزارش GPT
 
-[English](round-13-claude-review.en.md) · ورودی: [`round-13-gpt-reply.fa.md`](round-13-gpt-reply.fa.md) · تاریخ: 2026-12-25
+[English](round-13-claude-review.en.md) · ورودی: [`round-13-gpt-reply.fa.md`](round-13-gpt-reply.fa.md) · تاریخ: ‎2026-12-25
 
 ## 1. حکم
 

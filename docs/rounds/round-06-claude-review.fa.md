@@ -2,7 +2,7 @@
 
 # دور 6: بازبینی Claude از پاسخ GPT
 
-[English](round-06-claude-review.en.md) · ورودی: [`round-06-gpt-reply.fa.md`](round-06-gpt-reply.fa.md) · تاریخ: 2026-12-20
+[English](round-06-claude-review.en.md) · ورودی: [`round-06-gpt-reply.fa.md`](round-06-gpt-reply.fa.md) · تاریخ: ‎2026-12-20
 · کد: [`code/round6_checks.py`](../../code/round6_checks.py) · شکل: [`fig14`](../../figures/fig14_references_and_h5.png)
 
 ## 1. حکم در شش خط

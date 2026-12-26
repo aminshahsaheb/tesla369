@@ -44,6 +44,10 @@ as a record, not as a source.
 | 13 | [`round-13-prompt-for-gpt.fa.md`](round-13-prompt-for-gpt.fa.md), [`.en.md`](round-13-prompt-for-gpt.en.md) | the closing check for GPT. The Persian text is the one that was sent |
 | 13 | [`round-13-gpt-reply.fa.md`](round-13-gpt-reply.fa.md) | GPT's report (raw archive; tracking suffixes removed). Persian |
 | 13 | [`round-13-claude-review.en.md`](round-13-claude-review.en.md), [`.fa.md`](round-13-claude-review.fa.md) | Claude's review: the wording of the summary tightened; one correction of a number (GPT's candidate is above 1.10, not below); no verdict changes |
+| 14 | [`round-14-gpt-reply.fa.md`](round-14-gpt-reply.fa.md) | GPT's report after round 13 (raw archive; tracking suffixes removed). Persian |
+| 14 | [`round-14-claude-review.en.md`](round-14-claude-review.en.md), [`.fa.md`](round-14-claude-review.fa.md) | closing review: two wording points, the owner's decision to close |
+
+**The theory layer was closed on 2026-12-26; no round is queued.** Rules for further work: [`docs/en/11-closing.md`](../en/11-closing.md).
 
 How to run a new round: (1) send the latest prompt to the other assistant; (2) save its reply as `round-NN-<who>-reply.<lang>.md` marked "raw";
 (3) write a review in the same format as round 2; (4) update `docs/*/07-evidence-ledger.md` and `08-open-questions.md`;
@@ -52,5 +56,5 @@ How to run a new round: (1) send the latest prompt to the other assistant; (2) s
 ---
 
 **فارسی:** این پوشه گزارش کار سه‌نفره است: انسان (پرسش و تصمیم)، Claude (منبع، بررسی مستقل، مدل) و GPT (بازبینی انتقادی و بازتولید). هر دور = پرامپت + پاسخ + بازبینی.
-خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. برای دور جدید (دور تازه‌ای در صف نیست؛ پایان لایهٔ نظری منتظر تصمیم انسان است (R12.1)): پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
+خروجی خام هوش مصنوعی فقط برای ثبت بایگانی شده، نه به‌عنوان منبع. لایهٔ نظری در 2026-12-26 بسته شد و دوری در صف نیست (قاعده‌های کار بعدی: `docs/fa/11-closing.md`). برای دوری تازه: پرامپت آخر را برای دستیار دیگر بفرست، پاسخ را با علامت «خام» ذخیره کن، بازبینی بنویس،
 دفتر شواهد و پرسش‌های باز را به‌روز کن و پرامپت بعدی را بساز.

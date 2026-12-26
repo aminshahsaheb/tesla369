@@ -25,7 +25,7 @@ relative to the repository root by `_paths.py`. Run the scripts as normal progra
 | `round11_checks.py` | C: data and protocol (round 11) | exploratory, outside the decision rule: M1 and M2 on balls of seven radii; what the current averaged about an axis bounds (axial field only); intervals of the decision ratios; the passes of a model turned apart instead of lying on one line. About 15 minutes on two cores; run with `OMP_NUM_THREADS=1` | `data/round11_*.csv` |
 | `round12_checks.py` | C: data and protocol (round 12) | exploratory, outside the decision rule: the smallest distance between the copies of the round-11 spacing test; Rodin A as six whole turns in bundles of 0.5 mm wire that do not overlap, and GPT's 0.65 mm candidate, each against its own twin and the references; M1 again with finer segments (round 13). About twenty minutes on two cores; run with `OMP_NUM_THREADS=1` | `data/round12_*.csv` |
 | `biophysics_estimates.py` | D: coupling | Faraday, Joule, cyclotron, Zeeman and gradient-force estimates at the 2013 operating points | `data/biophysics_budget.csv` |
-| `make_figures.py` | - | the thirteen figures (English-only labels) | `figures/*.png` |
+| `make_figures.py` | - | the fourteen figures (English-only labels) | `figures/*.png` |
 
 Conventions
 

@@ -12,7 +12,7 @@ article. Questions are in order of what an answer would change.
 
 Dear authors,
 
-We are independently reconstructing the field model of your article "Vortex magnetic induction: Mathematical, geometric and
+We have built independent field models based on your article "Vortex magnetic induction: Mathematical, geometric and
 experimental characterization". Our notes and code are public: https://github.com/aminshahsaheb/tesla369 . A few points we could not
 settle from the text, and we would rather ask than guess.
 

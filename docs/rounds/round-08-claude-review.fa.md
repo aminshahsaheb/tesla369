@@ -2,7 +2,7 @@
 
 # دور 8: بازبینی Claude از پاسخ GPT
 
-[English](round-08-claude-review.en.md) · ورودی: [`round-08-gpt-reply.fa.md`](round-08-gpt-reply.fa.md) · تاریخ: 2026-12-22
+[English](round-08-claude-review.en.md) · ورودی: [`round-08-gpt-reply.fa.md`](round-08-gpt-reply.fa.md) · تاریخ: ‎2026-12-22
 · کد: [`code/round8_checks.py`](../../code/round8_checks.py)، [`code/protocol_geometry.py`](../../code/protocol_geometry.py) · داده: [`data/round8_*.csv`](../../data/)، [`data/protocol/`](../../data/protocol/)
 
 ## 1. حکم در شش خط

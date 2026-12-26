@@ -17,6 +17,9 @@ v2.7 applies GPT's round-11 report: readers of the run record now check it, `git
 is named after its source, compiler and flags, and section 6 says which reading of "No advantage" is applied and what an uncertainty
 interval is. The wording was settled after the results were seen and changes no verdict.
 
+**Closed without a freeze (2026-12-26).** The owner closed the theory layer. This draft stays as the record of what was run: the blanks of
+section 10 stay empty and no further run is made under it ([11](11-closing.md)). The text below keeps the wording of its rounds.
+
 **Limited version proposed by GPT (round 7): the "T-Layer Equal-Wire Protocol".** GPT says no to freezing the whole v2.2 but
 agrees to freezing a limited theory-only run once five items are complete (section 10). The run checks a thin-filament
 mathematical model. It says nothing about a real coil.

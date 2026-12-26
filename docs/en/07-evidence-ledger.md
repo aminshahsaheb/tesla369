@@ -1,6 +1,6 @@
 # 07 Evidence ledger
 
-Status after round 13. Grades: see [01](01-scope-and-method.md). IDs are stable; reference them in issues and pull requests.
+Status at closing (2026-12-26, after round 13 and the final review). Grades: see [01](01-scope-and-method.md). IDs are stable; reference them in issues and pull requests.
 Rows marked **(r13)** were added or changed in round 13, **(r12)** in round 12, **(r11)** in round 11, **(r10)** in round 10, **(r9)** in round 9, **(r8)** in round 8, **(r7)** were added in round 7, **(r6)** in round 6, **(r5)** were added or changed in round 5, **(r4)** in round 4, **(r3)** in round 3; other marks date from round 2. Raw AI replies are archived in `docs/rounds/`; what they relay but this repository has not reproduced is graded as relayed.
 
 ## Tesla and sources
@@ -114,7 +114,7 @@ Rows marked **(r13)** were added or changed in round 13, **(r12)** in round 12, 
 | B6 | all studies are from one network; no independent replication | `[S]` | open |
 | B7 | reviews on magnetobiology and spin chemistry | `[U]` | unverified |
 | B8 | no human clinical trial found | `[U]` | search not exhaustive |
-| B9 | every direct coupling path is far below thermal noise at 1-4 mT | `[C]` | confirmed as estimate (doc 05) |
+| B9 | each direct coupling path estimated here is far below thermal noise at 1-4 mT (radical pairs not estimated) | `[C]` | confirmed as estimate (doc 05) |
 | B10 | quality of the cell studies: 2013 has 12 healthy donors (24 to 35 y), control and test from the same donor, Gd in both arms, no named test, no blinding, sham or temperature record; 2014 has 3 independent experiments in triplicate with flow cytometry; 2021 and 2022 known from abstracts only; no raw data for any | `[P*]` `[S]` | **new (r3)**; 2014 details relayed by GPT |
 
 ## Psychology and metaphysics

@@ -147,8 +147,9 @@ the thin-ring limit for five circuits is 97.8 uT/A; 102.8 uT/A per path would ne
   that length needs copper of about 0.095 mm diameter (about 224 A per mm^2 at 1.6 A). Stated turns, diameter and R may be
   mutually inconsistent, or R includes leads and a driver. Round 3: the arithmetic is reproduced; where R was measured is not
   stated in the text, and the 2014 paper is relayed to give 6.38 ohm for a similar arrangement (N17).
-* A fair comparison (equal ampere-turns, equal wire length and resistance, same scan path) between Rodin, a plain toroid and a
-  Helmholtz pair has not been published. Until it exists, "the geometry has an advantage" is untested.
+* No published fair comparison (equal ampere-turns, equal wire length and resistance, same scan path) between Rodin, a plain toroid and a
+  Helmholtz pair was found in the sources examined. The equal-wire rehearsal of this repository (4.9, 4.10) is a calculation on ideal filament
+  models, not a measurement; for a real coil, "the geometry has an advantage" remains untested.
 
 ## 4.6 Round 7: the photograph of the real coil, and two checks
 

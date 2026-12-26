@@ -2,7 +2,7 @@
 
 # دور 5: بازبینی Claude از پاسخ GPT
 
-[English](round-05-claude-review.en.md) · ورودی: [`round-05-gpt-reply.fa.md`](round-05-gpt-reply.fa.md) · تاریخ: 2026-12-19
+[English](round-05-claude-review.en.md) · ورودی: [`round-05-gpt-reply.fa.md`](round-05-gpt-reply.fa.md) · تاریخ: ‎2026-12-19
 · کد: [`code/round5_checks.py`](../../code/round5_checks.py) · شکل‌ها: [`fig12`](../../figures/fig12_sphere_surface_maximum.png)، [`fig13`](../../figures/fig13_current_from_impedance.png)
 
 > **اصلاح افزوده‌شده در دور 6** ([`round-06-claude-review.fa.md`](round-06-claude-review.fa.md)): کسر گرهٔ صاف نسبت به Ref-2 برابر 76.4٪ است، نه 76.5٪ (و وترها 225.1٪ Ref-2 و 161.1٪ Ref-1 هستند). GPT با بازمحاسبه یافت؛ دفتر شواهد (N36) و تست‌ها عددهای اصلاح‌شده را دارند. پیش‌نویس پروتکل به `09-protocol-draft.md` (اکنون v2.2) تغییر نام یافت؛ پیوندهای این فایل به‌روز شد، متن نه.

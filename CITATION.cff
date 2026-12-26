@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "If you use this dossier or its code, please cite it as below."
 title: "Tesla 3-6-9, Vortex Math and the Rodin coil: an evidence-graded, reproducible dossier"
 type: dataset
+version: "1.0.0"
+date-released: "2026-12-26"
 authors:
   - alias: "aminshahsaheb"
 repository-code: "https://github.com/aminshahsaheb/tesla369"

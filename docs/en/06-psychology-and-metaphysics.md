@@ -40,8 +40,8 @@ different kinds of claim. Credibility does not move between them. "Several data 
 * Not in the arithmetic (settled, doc 02).
 * Not in the number labels of the coil (the label-removal test predicts no difference: two otherwise identical coils tagged
   3-6-9 and 2-4-8 behave identically).
-* Possibly in an untested engineering hypothesis: Rodin geometry may give a different field or gradient distribution than standard
-  coils. This has not been compared under equal conditions.
+* In engineering, only partly tested. With equal wire, two ideal thin-filament models were compared with plain coils (doc 04, 4.9 and 4.10):
+  the written rule reads inconclusive, or no advantage with a nearer reference. The real winding was not modelled and nothing was measured.
 * Possibly in the human layer: structure and ritual that help people plan and act. That layer has evidence, but for the structure,
   not the numbers, and with a risk (ritual substituting for evidence and decisions).
 * The most concrete anomaly found so far is mundane and checkable: the provenance of the 2024 experimental numbers (doc 04.3).

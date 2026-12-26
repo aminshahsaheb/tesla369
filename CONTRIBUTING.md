@@ -17,7 +17,10 @@ especially ones that **weaken** a statement we made.
 5. **Absence of evidence is reported as "searched for X in Y, not found"**, never as "does not exist".
 6. **Both languages.** A change to a file in `docs/en/` needs the matching change in `docs/fa/` (or an open issue
    asking for the translation).
-7. **Persian text:** Latin digits, English technical terms in parentheses on first use.
+7. **Persian text:** Latin digits, English technical terms in parentheses on first use. A number sequence or signed number that follows
+   Persian words needs a left-to-right mark (U+200E) before it, otherwise it is displayed reversed (1-2-4 reads 4-2-1); a test checks this.
+8. **The theory layer is closed.** A new geometry, drive or experiment is a new study with its own written rule, frozen before values are
+   seen. Read `docs/en/11-closing.md` first.
 
 ## Workflow
 

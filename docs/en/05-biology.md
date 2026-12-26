@@ -19,9 +19,9 @@ with thermal noise. Computed by `code/biophysics_estimates.py` (assumptions in t
 | Vibration and sound (Lorentz force on the wire, magnetostriction) | unknown | sham controls needed |
 | Chemistry of the contrast agent (Gd) | in a 2018 report Gd alone raised caspase-3 `[U]` | a confounder in its own right |
 
-Conclusion: no direct path has a plausible size at the cell. Faraday induction (the only path that scales with frequency)
+Conclusion: none of the direct paths estimated here has a plausible size at the cell (radical-pair chemistry was not estimated). Faraday induction (the only path that scales with frequency)
 is the least negligible and is still roughly five orders of magnitude below thermal voltage. Therefore any biological effect observed must
-be explained by *controls* (heat, vibration, Gd, plate position) or by a mechanism not on this list; the burden of proof
+be explained by *controls* (heat, vibration, Gd, plate position) or by a mechanism that these estimates do not cover; the burden of proof
 sits with the experimental design.
 
 ## 5.2 What the cell studies are `[S]` unless stated

@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 import unittest
 from unittest import mock
 from math import gcd
@@ -996,6 +997,65 @@ class TestRound12(unittest.TestCase):
             for cited in lines:
                 for row in cited.split(", "):
                     self.assertIn(row, ledger, (lang, row))
+
+
+class TestPages(unittest.TestCase):
+    """Faults found by the closing review (docs/en/11-closing.md, section 3), kept from coming back."""
+
+    DOCS = ROOT / "docs"
+    LRM = "\u200e"
+
+    def persian_pages(self):
+        return (sorted(self.DOCS.glob("fa/*.md")) + sorted(self.DOCS.glob("letters/*.fa.md"))
+                + sorted(self.DOCS.glob("rounds/*claude-review.fa.md")) + [ROOT / "README.fa.md"])
+
+    @staticmethod
+    def blocks(text):
+        """Paragraphs, list items, headings and table cells, each as one string (soft line breaks joined)."""
+        out, current, fenced = [], [], False
+        for line in text.split("\n") + [""]:
+            stripped = line.strip()
+            if stripped.startswith("```"):
+                fenced = not fenced
+                stripped = ""
+            elif fenced:
+                continue
+            new = not stripped or stripped.startswith(("|", "#", ">", "<")) or re.match(r"([*-]|\d+\.)\s", stripped)
+            if new and current:
+                out.append(" ".join(current))
+                current = []
+            if stripped.startswith("|"):
+                out.extend(stripped.strip("|").split("|"))
+            elif stripped and not stripped.startswith("<"):
+                current.append(re.sub(r"^(#+|>|[*-]|\d+\.)\s+", "", stripped))
+        return out + ([" ".join(current)] if current else [])
+
+    def test_persian_pages_use_latin_digits(self):
+        for page in self.persian_pages():
+            self.assertIsNone(re.search("[\u06f0-\u06f9]", page.read_text(encoding="utf-8")), page.name)
+
+    def test_number_sequences_after_persian_text_read_left_to_right(self):
+        """Without a mark, a right-to-left page shows 1-2-4 as 4-2-1."""
+        for page in self.persian_pages():
+            for block in self.blocks(page.read_text(encoding="utf-8")):
+                block = re.sub(r"\]\([^)]*\)", "]", block)
+                for m in re.finditer(r"\d+(?:[-\u2013\u00d7]\d+)+", block):
+                    strong = [d for d in map(unicodedata.bidirectional, block[:m.start()]) if d in ("L", "R", "AL")]
+                    self.assertNotEqual(strong[-1:], ["AL"], (page.name, block[max(0, m.start() - 30):m.end()]))
+
+    def test_both_languages_carry_the_same_decimals(self):
+        pairs = [(p, self.DOCS / "fa" / p.name) for p in sorted(self.DOCS.glob("en/*.md"))]
+        pairs.append((ROOT / "README.md", ROOT / "README.fa.md"))
+        for en, fa in pairs:
+            found = [set(re.findall(r"\d+\.\d+", p.read_text(encoding="utf-8"))) for p in (en, fa)]
+            self.assertEqual(found[0] ^ found[1], set(), en.name)
+
+    def test_readmes_list_every_document(self):
+        for lang, readme in (("en", "README.md"), ("fa", "README.fa.md")):
+            text = (ROOT / readme).read_text(encoding="utf-8")
+            for doc in sorted(self.DOCS.glob(lang + "/*.md")):
+                if not doc.name.startswith("00-"):
+                    self.assertIn(f"docs/{lang}/{doc.name}", text, readme)
 
 
 if __name__ == "__main__":
