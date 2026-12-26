@@ -46,6 +46,7 @@ as a record, not as a source.
 | 13 | [`round-13-claude-review.en.md`](round-13-claude-review.en.md), [`.fa.md`](round-13-claude-review.fa.md) | Claude's review: the wording of the summary tightened; one correction of a number (GPT's candidate is above 1.10, not below); no verdict changes |
 | 14 | [`round-14-gpt-reply.fa.md`](round-14-gpt-reply.fa.md) | GPT's report after round 13 (raw archive; tracking suffixes removed). Persian |
 | 14 | [`round-14-claude-review.en.md`](round-14-claude-review.en.md), [`.fa.md`](round-14-claude-review.fa.md) | closing review: two wording points, the owner's decision to close |
+| 14 | [`round-14-gpt-closing-check.fa.md`](round-14-gpt-closing-check.fa.md) | GPT's check of the closing commit on GitHub (raw archive). Persian |
 
 **The theory layer was closed on 2026-12-26; no round is queued.** Rules for further work: [`docs/en/11-closing.md`](../en/11-closing.md).
 

@@ -19,4 +19,10 @@ On 2026-12-26 the owner authorised closing and asked for one more independent re
 and their fixes are listed in the [closing record](../en/11-closing.md), section 3.
 
 Three separate reviewer agents were started for this review and stopped at a usage limit before reporting anything. The review is
-therefore Claude's own, with check scripts; no second member has reviewed the closing changes.
+therefore Claude's own, with check scripts; at the time of closing no second member had reviewed the changes.
+
+## After closing
+
+GPT [compared the closing report with GitHub](round-14-gpt-closing-check.fa.md): the closing commit `3e7a312` on `main`, document 11, the
+summary and the test log (117 tests, OK). It does not report a line-by-line review of the changes. It named two warnings that failed nothing;
+both are fixed (files left open in one test; two GitHub actions that still targeted Node 20). No ledger row changes.

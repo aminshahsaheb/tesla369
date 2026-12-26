@@ -594,7 +594,8 @@ class TestRound9(unittest.TestCase):
     def _set(d, fname, row, col, value):
         import csv
         f = d / fname
-        rows = list(csv.reader(open(f)))
+        with open(f) as handle:
+            rows = list(csv.reader(handle))
         rows[row][col] = value
         with open(f, "w", newline="") as handle:
             csv.writer(handle).writerows(rows)
@@ -610,11 +611,13 @@ class TestRound9(unittest.TestCase):
     def test_negative_ring_radius_is_rejected_even_when_total_length_is_compensated(self):
         d = self._copy()
         import csv
-        rows = list(csv.reader(open(d / "ref2_rings.csv")))
+        with open(d / "ref2_rings.csv") as handle:
+            rows = list(csv.reader(handle))
         r, w = float(rows[1][1]), float(rows[1][4])
         rows[1][1] = f"{-r:.9e}"
         rows[2][4] = f"{(10.0 - w * pg._raw_length_ring(-r)) / pg._raw_length_ring(r):.9f}"
-        csv.writer(open(d / "ref2_rings.csv", "w", newline="")).writerows(rows)
+        with open(d / "ref2_rings.csv", "w", newline="") as handle:
+            csv.writer(handle).writerows(rows)
         eff = sum(u["weight"] * u["raw_length"] for u in pg.read_units("ref2", d))
         self.assertAlmostEqual(eff, 10.0, places=6)       # the total length alone would have passed
         self.assertTrue(any("radius must be positive" in m for m in pg.validate("ref2", d)))
